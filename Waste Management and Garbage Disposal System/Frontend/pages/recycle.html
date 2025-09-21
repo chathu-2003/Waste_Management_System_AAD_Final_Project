@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shanthi Waste Manager | Recycling Guide</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f8f9fa;
+    }
+
+    .navbar-custom {
+      background: white !important;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      color: #27ae60 !important;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .navbar-brand i {
+      color: #2ecc71;
+    }
+
+    .page-header {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+      padding: 80px 0;
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .page-header h1 {
+      font-weight: 700;
+      font-size: 2.8rem;
+    }
+
+    .guide-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+      padding: 25px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+
+    .guide-icon {
+      font-size: 2.5rem;
+      color: #27ae60;
+      margin-bottom: 15px;
+    }
+
+    .guide-title {
+      font-weight: 600;
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+
+    .guide-text {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .btn-dashboard {
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      color: white;
+      border-radius: 50px;
+      padding: 10px 25px;
+      border: none;
+      transition: 0.3s;
+      text-decoration: none;
+      font-weight: 500;
+      display: inline-block;
+      margin-top: 30px;
+    }
+
+    .btn-dashboard:hover {
+      box-shadow: 0 8px 20px rgba(46,204,113,0.3);
+      transform: translateY(-2px);
+      color: white;
+    }
+
+    .footer {
+      background: #2c3e50;
+      color: white;
+      padding: 40px 0 20px;
+      margin-top: 60px;
+    }
+
+    .footer p {
+      margin: 0;
+      color: #bdc3c7;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-leaf"></i> EcoWaste Manager
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="/index.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="#"><i class="fas fa-recycle"></i> Recycling Guide</a></li>
+          <li class="nav-item"><a class="nav-link text-danger" href="/pages/login.html"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="container">
+      <h1><i class="fas fa-recycle"></i> Recycling Guide</h1>
+      <p class="lead">Learn how to recycle properly and reduce your environmental footprint 🌍</p>
+    </div>
+  </section>
+
+  <!-- Recycling Tips -->
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="guide-card">
+          <div class="guide-icon"><i class="fas fa-trash-alt"></i></div>
+          <h5 class="guide-title">Sort Your Waste</h5>
+          <p class="guide-text">Separate recyclables, compost, and general waste. Use color-coded bins for easy sorting.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="guide-card">
+          <div class="guide-icon"><i class="fas fa-bottle-water"></i></div>
+          <h5 class="guide-title">Plastic Recycling</h5>
+          <p class="guide-text">Rinse plastic bottles, remove caps, and compress them before placing in recycling bins.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="guide-card">
+          <div class="guide-icon"><i class="fas fa-newspaper"></i></div>
+          <h5 class="guide-title">Paper & Cardboard</h5>
+          <p class="guide-text">Keep paper clean and dry. Flatten cardboard boxes to save space in recycling bins.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="guide-card">
+          <div class="guide-icon"><i class="fas fa-apple-alt"></i></div>
+          <h5 class="guide-title">Food Waste</h5>
+          <p class="guide-text">Compost fruit and vegetable scraps to create nutrient-rich soil for your garden.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="guide-card">
+          <div class="guide-icon"><i class="fas fa-battery-full"></i></div>
+          <h5 class="guide-title">E-Waste</h5>
+          <p class="guide-text">Dispose of batteries, electronics, and appliances at dedicated e-waste collection points.</p>
+        </div>
+      </div>
+      
+      <div class="col-md-4">
+        <div class="guide-card">
+          <div class="guide-icon"><i class="fas fa-tint"></i></div>
+          <h5 class="guide-title">Glass & Metals</h5>
+          <p class="guide-text">Rinse glass bottles and metal cans. Avoid mixing broken glass with other recyclables.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Dashboard -->
+    <div class="text-center">
+      <a href="/index.html" class="btn-dashboard"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer text-center">
+    <div class="container">
+      <p>&copy; 2025 EcoWaste Manager. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

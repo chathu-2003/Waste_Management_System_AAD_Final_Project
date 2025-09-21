@@ -1,0 +1,41 @@
+/* admin.css */
+body, html {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+  background: linear-gradient(135deg,#1e3c72,#2a5298);
+  color: white;
+}
+
+.navbar {background: rgba(0,0,0,0.8)!important;}
+.card {background: rgba(0,0,0,0.6); color:#fff;}
+.section {display:none; position: relative; z-index: 2; min-height:100vh; padding:2rem;}
+.active-section {display:block;}
+.table-dark {background: rgba(0,0,0,0.6);}
+.badge-pill {border-radius:999px;padding:.4rem .7rem;}
+
+/* Dashboard video background */
+#dashboard {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  padding:0;
+}
+#dashboard video {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+#dashboard .content {
+  position: relative;
+  z-index: 2;
+  padding: 2rem;
+}
+
+/* Gradient background for other sections */
+#pickups, #employees, #issues, #analytics, #notifications {
+  background: linear-gradient(135deg,#141E30,#243B55);
+}

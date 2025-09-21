@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waste Management Registration</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          system-ui, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Animated background elements */
+      .bg-animation {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+      }
+
+      .bg-animation::before {
+        content: "";
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 50%;
+        top: 15%;
+        left: 15%;
+        animation: float 7s ease-in-out infinite;
+      }
+
+      .bg-animation::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 50%;
+        bottom: 15%;
+        right: 15%;
+        animation: float 9s ease-in-out infinite reverse;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-25px) rotate(15deg);
+        }
+      }
+
+      .container {
+        max-width: 1400px;
+        width: 100%;
+        position: relative;
+        z-index: 1;
+      }
+
+      .register-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 700px;
+        animation: slideUp 0.8s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .form-section {
+        padding: 50px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .image-section {
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+      }
+
+      .waste-illustration {
+        width: 100%;
+        max-width: 450px;
+        height: auto;
+        animation: gentle-bounce 4s ease-in-out infinite;
+      }
+
+      @keyframes gentle-bounce {
+        0%,
+        100% {
+          transform: translateY(0px) scale(1);
+        }
+        50% {
+          transform: translateY(-15px) scale(1.02);
+        }
+      }
+
+      .logo-container {
+        text-align: center;
+        margin-bottom: 35px;
+      }
+
+      .logo {
+        width: 75px;
+        height: 75px;
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        border-radius: 18px;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0, 184, 148, 0.3);
+        animation: logo-pulse 3s ease-in-out infinite;
+      }
+
+      @keyframes logo-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .logo i {
+        font-size: 32px;
+        color: white;
+      }
+
+      .title {
+        color: #2d3436;
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-align: center;
+      }
+
+      .subtitle {
+        color: #636e72;
+        font-size: 15px;
+        text-align: center;
+        margin-bottom: 35px;
+        font-weight: 500;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+        position: relative;
+      }
+
+      .form-group.full-width {
+        grid-column: 1 / -1;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #2d3436;
+        font-weight: 500;
+        font-size: 13px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 14px 18px 14px 45px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 15px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        outline: none;
+      }
+
+      .form-input:focus {
+        border-color: #00b894;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(0, 184, 148, 0.1);
+        transform: translateY(-1px);
+      }
+
+      .form-input.valid {
+        border-color: #00b894;
+        background: rgba(0, 184, 148, 0.05);
+      }
+
+      .form-input.invalid {
+        border-color: #e74c3c;
+        background: rgba(231, 76, 60, 0.05);
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #74b9ff;
+        font-size: 16px;
+        margin-top: 10px;
+      }
+
+      .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #74b9ff;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 10px;
+        transition: color 0.3s ease;
+      }
+
+      .password-toggle:hover {
+        color: #00b894;
+      }
+
+      .register-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 25px 0 30px 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .register-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(0, 184, 148, 0.3);
+      }
+
+      .register-btn:active {
+        transform: translateY(0);
+      }
+
+      .register-btn:disabled {
+        background: #b2bec3;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .links {
+        text-align: center;
+      }
+
+      .links a {
+        color: #00b894;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+      }
+
+      .links a:hover {
+        color: #00a085;
+        text-decoration: underline;
+      }
+
+      .login-link {
+        color: #636e72;
+        margin-bottom: 15px;
+      }
+
+      .footer-links {
+        font-size: 12px;
+        color: #b2bec3;
+      }
+
+      .footer-links a {
+        color: #b2bec3;
+        margin: 0 8px;
+      }
+
+      .loading {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 2px solid white;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error-message {
+        color: #e74c3c;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+      }
+
+      .success-message {
+        color: #00b894;
+        font-size: 12px;
+        margin-top: 5px;
+        display: none;
+      }
+
+      .password-strength {
+        margin-top: 5px;
+        font-size: 12px;
+      }
+
+      .strength-bar {
+        width: 100%;
+        height: 4px;
+        background: #e9ecef;
+        border-radius: 2px;
+        margin-top: 5px;
+        overflow: hidden;
+      }
+
+      .strength-fill {
+        height: 100%;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+      }
+
+      .strength-weak .strength-fill {
+        width: 33%;
+        background: #e74c3c;
+      }
+
+      .strength-medium .strength-fill {
+        width: 66%;
+        background: #f39c12;
+      }
+
+      .strength-strong .strength-fill {
+        width: 100%;
+        background: #00b894;
+      }
+
+      @media (max-width: 768px) {
+        .register-card {
+          grid-template-columns: 1fr;
+          margin: 20px;
+        }
+
+        .image-section {
+          order: -1;
+          padding: 25px;
+          min-height: 200px;
+        }
+
+        .form-section {
+          padding: 30px 25px;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+
+        .title {
+          font-size: 22px;
+        }
+
+        body {
+          padding: 10px;
+        }
+      }
+
+      /* Terms checkbox */
+      .checkbox-container {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 25px;
+        font-size: 13px;
+        color: #636e72;
+      }
+
+      .checkbox-container input[type="checkbox"] {
+        margin-top: 3px;
+        accent-color: #00b894;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-animation"></div>
+
+    <div class="container">
+      <div class="register-card">
+        <!-- Form Section -->
+        <div class="form-section">
+          <div class="logo-container">
+            <div class="logo">
+              <i class="fas fa-recycle"></i>
+            </div>
+            <h1 class="title">Waste Management System</h1>
+            <p class="subtitle">Create your account to get started</p>
+          </div>
+
+          <form id="registerForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="firstName" class="form-label">First Name</label>
+                <div class="input-container">
+                  <i class="fas fa-user input-icon"></i>
+                  <input
+                    type="text"
+                    id="firstName"
+                    class="form-input"
+                    placeholder="Enter first name"
+                    required
+                  />
+                </div>
+                <div class="error-message" id="firstNameError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="lastName" class="form-label">Last Name</label>
+                <div class="input-container">
+                  <i class="fas fa-user input-icon"></i>
+                  <input
+                    type="text"
+                    id="lastName"
+                    class="form-input"
+                    placeholder="Enter last name"
+                    required
+                  />
+                </div>
+                <div class="error-message" id="lastNameError"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email" class="form-label">Email Address</label>
+              <div class="input-container">
+                <i class="fas fa-envelope input-icon"></i>
+                <input
+                  type="email"
+                  id="email"
+                  class="form-input"
+                  placeholder="Enter your email"
+                  required
+                />
+              </div>
+              <div class="error-message" id="emailError"></div>
+              <div class="success-message" id="emailSuccess"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-container">
+                  <i class="fas fa-lock input-icon"></i>
+                  <input
+                    type="password"
+                    id="password"
+                    class="form-input"
+                    placeholder="Create password"
+                    required
+                  />
+                  <i class="fas fa-eye password-toggle" id="passwordToggle"></i>
+                </div>
+                <div class="password-strength" id="passwordStrength">
+                  <div class="strength-bar">
+                    <div class="strength-fill"></div>
+                  </div>
+                  <span class="strength-text"></span>
+                </div>
+                <div class="error-message" id="passwordError"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword" class="form-label"
+                  >Confirm Password</label
+                >
+                <div class="input-container">
+                  <i class="fas fa-lock input-icon"></i>
+                  <input
+                    type="password"
+                    id="confirmPassword"
+                    class="form-input"
+                    placeholder="Confirm password"
+                    required
+                  />
+                  <i
+                    class="fas fa-eye password-toggle"
+                    id="confirmPasswordToggle"
+                  ></i>
+                </div>
+                <div class="error-message" id="confirmPasswordError"></div>
+                <div class="success-message" id="confirmPasswordSuccess"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="address" class="form-label">Address</label>
+              <div class="input-container">
+                <i class="fas fa-map-marker-alt input-icon"></i>
+                <input
+                  type="text"
+                  id="address"
+                  class="form-input"
+                  placeholder="Enter your full address"
+                  required
+                />
+              </div>
+              <div class="error-message" id="addressError"></div>
+            </div>
+
+            <div class="checkbox-container">
+              <input type="checkbox" id="terms" required />
+              <label for="terms">
+                I agree to the <a href="#">Terms of Service</a> and
+                <a href="#">Privacy Policy</a>
+              </label>
+            </div>
+
+            <button type="submit" class="register-btn" id="registerBtn">
+              <div class="loading" id="loading"></div>
+              <span id="btn-text">Create Account</span>
+            </button>
+
+            <div class="links">
+              <p class="login-link">
+                Already have an account?
+                <a href="#" id="loginLink">Sign in here</a>
+              </p>
+              <div class="footer-links">
+                <a href="#">Help Center</a> | <a href="#">Contact Support</a> |
+                <a href="#">FAQs</a>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Image Section -->
+        <div class="image-section">
+          <svg
+            class="waste-illustration"
+            viewBox="0 0 500 400"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- Registration themed illustration -->
+            <!-- Welcome banner -->
+            <rect
+              x="50"
+              y="50"
+              width="400"
+              height="80"
+              rx="15"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <text
+              x="250"
+              y="85"
+              text-anchor="middle"
+              font-size="20"
+              fill="#00b894"
+              font-weight="bold"
+            >
+              Welcome to EcoSmart!
+            </text>
+            <text
+              x="250"
+              y="110"
+              text-anchor="middle"
+              font-size="14"
+              fill="#636e72"
+            >
+              Join our green community
+            </text>
+
+            <!-- User icons -->
+            <circle cx="120" cy="200" r="25" fill="rgba(255,255,255,0.9)" />
+            <text
+              x="120"
+              y="210"
+              text-anchor="middle"
+              font-size="20"
+              fill="#00b894"
+            >
+              👤
+            </text>
+
+            <circle cx="200" cy="180" r="25" fill="rgba(255,255,255,0.9)" />
+            <text
+              x="200"
+              y="190"
+              text-anchor="middle"
+              font-size="20"
+              fill="#00b894"
+            >
+              👥
+            </text>
+
+            <circle cx="280" cy="200" r="25" fill="rgba(255,255,255,0.9)" />
+            <text
+              x="280"
+              y="210"
+              text-anchor="middle"
+              font-size="20"
+              fill="#00b894"
+            >
+              🏠
+            </text>
+
+            <circle cx="360" cy="180" r="25" fill="rgba(255,255,255,0.9)" />
+            <text
+              x="360"
+              y="190"
+              text-anchor="middle"
+              font-size="20"
+              fill="#00b894"
+            >
+              🌍
+            </text>
+
+            <!-- Connection lines -->
+            <line
+              x1="145"
+              y1="200"
+              x2="175"
+              y2="185"
+              stroke="rgba(255,255,255,0.6)"
+              stroke-width="3"
+            />
+            <line
+              x1="225"
+              y1="180"
+              x2="255"
+              y2="195"
+              stroke="rgba(255,255,255,0.6)"
+              stroke-width="3"
+            />
+            <line
+              x1="305"
+              y1="200"
+              x2="335"
+              y2="185"
+              stroke="rgba(255,255,255,0.6)"
+              stroke-width="3"
+            />
+
+            <!-- Waste management elements -->
+            <rect
+              x="80"
+              y="280"
+              width="50"
+              height="70"
+              rx="8"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <rect
+              x="80"
+              y="270"
+              width="50"
+              height="12"
+              rx="6"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <text
+              x="105"
+              y="320"
+              text-anchor="middle"
+              font-size="10"
+              fill="#00b894"
+              font-weight="bold"
+            >
+              ♻
+            </text>
+
+            <rect
+              x="150"
+              y="280"
+              width="50"
+              height="70"
+              rx="8"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <rect
+              x="150"
+              y="270"
+              width="50"
+              height="12"
+              rx="6"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <text
+              x="175"
+              y="320"
+              text-anchor="middle"
+              font-size="10"
+              fill="#00b894"
+              font-weight="bold"
+            >
+              🗑
+            </text>
+
+            <rect
+              x="220"
+              y="280"
+              width="50"
+              height="70"
+              rx="8"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <rect
+              x="220"
+              y="270"
+              width="50"
+              height="12"
+              rx="6"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <text
+              x="245"
+              y="320"
+              text-anchor="middle"
+              font-size="10"
+              fill="#00b894"
+              font-weight="bold"
+            >
+              🌿
+            </text>
+
+            <!-- Registration form icon -->
+            <rect
+              x="320"
+              y="260"
+              width="120"
+              height="90"
+              rx="10"
+              fill="rgba(255,255,255,0.9)"
+            />
+            <text
+              x="380"
+              y="285"
+              text-anchor="middle"
+              font-size="12"
+              fill="#00b894"
+              font-weight="bold"
+            >
+              Sign Up Form
+            </text>
+            <line
+              x1="335"
+              y1="295"
+              x2="425"
+              y2="295"
+              stroke="#e9ecef"
+              stroke-width="2"
+            />
+            <line
+              x1="335"
+              y1="305"
+              x2="405"
+              y2="305"
+              stroke="#e9ecef"
+              stroke-width="2"
+            />
+            <line
+              x1="335"
+              y1="315"
+              x2="415"
+              y2="315"
+              stroke="#e9ecef"
+              stroke-width="2"
+            />
+            <line
+              x1="335"
+              y1="325"
+              x2="395"
+              y2="325"
+              stroke="#e9ecef"
+              stroke-width="2"
+            />
+
+            <!-- Check mark -->
+            <circle cx="400" cy="335" r="8" fill="#00b894" />
+            <text
+              x="400"
+              y="340"
+              text-anchor="middle"
+              font-size="8"
+              fill="white"
+              font-weight="bold"
+            >
+              ✓
+            </text>
+
+            <!-- Decorative elements -->
+            <circle cx="100" cy="100" r="15" fill="rgba(255,255,255,0.15)" />
+            <circle cx="400" cy="120" r="20" fill="rgba(255,255,255,0.1)" />
+            <circle cx="350" cy="80" r="12" fill="rgba(255,255,255,0.2)" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Form elements
+      const registerForm = document.getElementById("registerForm");
+      const inputs = document.querySelectorAll(".form-input");
+      const registerBtn = document.getElementById("registerBtn");
+      const loading = document.getElementById("loading");
+      const btnText = document.getElementById("btn-text");
+
+      // Password elements
+      const passwordInput = document.getElementById("password");
+      const confirmPasswordInput = document.getElementById("confirmPassword");
+      const passwordToggle = document.getElementById("passwordToggle");
+      const confirmPasswordToggle = document.getElementById(
+        "confirmPasswordToggle"
+      );
+      const passwordStrength = document.getElementById("passwordStrength");
+
+      // Add focus animations to inputs
+      inputs.forEach((input) => {
+        input.addEventListener("focus", function () {
+          const icon = this.parentElement.querySelector(".input-icon");
+          if (icon) {
+            icon.style.color = "#00b894";
+            icon.style.transform = "translateY(-50%) scale(1.1)";
+          }
+        });
+
+        input.addEventListener("blur", function () {
+          const icon = this.parentElement.querySelector(".input-icon");
+          if (icon) {
+            icon.style.color = "#74b9ff";
+            icon.style.transform = "translateY(-50%) scale(1)";
+          }
+          validateField(this);
+        });
+
+        input.addEventListener("input", function () {
+          if (this.id === "password") {
+            checkPasswordStrength(this.value);
+          }
+          if (this.id === "confirmPassword") {
+            validatePasswordMatch();
+          }
+        });
+      });
+
+      // Password toggle functionality
+      passwordToggle.addEventListener("click", function () {
+        togglePasswordVisibility(passwordInput, this);
+      });
+
+      confirmPasswordToggle.addEventListener("click", function () {
+        togglePasswordVisibility(confirmPasswordInput, this);
+      });
+
+      function togglePasswordVisibility(input, toggle) {
+        if (input.type === "password") {
+          input.type = "text";
+          toggle.classList.remove("fa-eye");
+          toggle.classList.add("fa-eye-slash");
+        } else {
+          input.type = "password";
+          toggle.classList.remove("fa-eye-slash");
+          toggle.classList.add("fa-eye");
+        }
+      }
+
+      // Password strength checker
+      function checkPasswordStrength(password) {
+        const strengthBar = passwordStrength.querySelector(".strength-bar");
+        const strengthText = passwordStrength.querySelector(".strength-text");
+
+        let strength = 0;
+        let feedback = [];
+
+        if (password.length >= 8) strength++;
+        else feedback.push("At least 8 characters");
+
+        if (/[A-Z]/.test(password)) strength++;
+        else feedback.push("One uppercase letter");
+
+        if (/[a-z]/.test(password)) strength++;
+        else feedback.push("One lowercase letter");
+
+        if (/\d/.test(password)) strength++;
+        else feedback.push("One number");
+
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        else feedback.push("One special character");
+
+        // Update strength indicator
+        strengthBar.className = "strength-bar";
+        if (strength <= 2) {
+          strengthBar.classList.add("strength-weak");
+          strengthText.textContent = "Weak password";
+          strengthText.style.color = "#e74c3c";
+        } else if (strength <= 4) {
+          strengthBar.classList.add("strength-medium");
+          strengthText.textContent = "Medium strength";
+          strengthText.style.color = "#f39c12";
+        } else {
+          strengthBar.classList.add("strength-strong");
+          strengthText.textContent = "Strong password";
+          strengthText.style.color = "#00b894";
+        }
+
+        if (feedback.length > 0 && password.length > 0) {
+          strengthText.textContent = "Need: " + feedback.join(", ");
+          strengthText.style.color = "#636e72";
+        }
+      }
+
+      // Validate individual fields
+      function validateField(field) {
+        const errorElement = document.getElementById(field.id + "Error");
+        const successElement = document.getElementById(field.id + "Success");
+
+        let isValid = true;
+        let errorMessage = "";
+
+        switch (field.id) {
+          case "firstName":
+          case "lastName":
+            if (field.value.trim().length < 2) {
+              errorMessage = "Name must be at least 2 characters long";
+              isValid = false;
+            }
+            break;
+
+          case "email":
+            if (!isValidEmail(field.value)) {
+              errorMessage = "Please enter a valid email address";
+              isValid = false;
+            }
+            break;
+
+          case "password":
+            if (field.value.length < 8) {
+              errorMessage = "Password must be at least 8 characters long";
+              isValid = false;
+            }
+            break;
+
+          case "address":
+            if (field.value.trim().length < 10) {
+              errorMessage = "Please enter a complete address";
+              isValid = false;
+            }
+            break;
+        }
+
+        // Update field appearance
+        if (isValid && field.value.trim() !== "") {
+          field.classList.remove("invalid");
+          field.classList.add("valid");
+          if (errorElement) errorElement.style.display = "none";
+          if (successElement) {
+            successElement.textContent = "Looks good!";
+            successElement.style.display = "block";
+          }
+        } else if (field.value.trim() !== "") {
+          field.classList.remove("valid");
+          field.classList.add("invalid");
+          if (errorElement) {
+            errorElement.textContent = errorMessage;
+            errorElement.style.display = "block";
+          }
+          if (successElement) successElement.style.display = "none";
+        } else {
+          field.classList.remove("valid", "invalid");
+          if (errorElement) errorElement.style.display = "none";
+          if (successElement) successElement.style.display = "none";
+        }
+
+        return isValid;
+      }
+
+      // Validate password match
+      function validatePasswordMatch() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        const errorElement = document.getElementById("confirmPasswordError");
+        const successElement = document.getElementById(
+          "confirmPasswordSuccess"
+        );
+
+        if (confirmPassword === "") {
+          confirmPasswordInput.classList.remove("valid", "invalid");
+          errorElement.style.display = "none";
+          successElement.style.display = "none";
+          return false;
+        }
+
+        if (password === confirmPassword) {
+          confirmPasswordInput.classList.remove("invalid");
+          confirmPasswordInput.classList.add("valid");
+          errorElement.style.display = "none";
+          successElement.textContent = "Passwords match!";
+          successElement.style.display = "block";
+          return true;
+        } else {
+          confirmPasswordInput.classList.remove("valid");
+          confirmPasswordInput.classList.add("invalid");
+          errorElement.textContent = "Passwords do not match";
+          errorElement.style.display = "block";
+          successElement.style.display = "none";
+          return false;
+        }
+      }
+
+      // Email validation
+      function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+      }
+
+      // Form submission
+      registerForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        // Validate all fields
+        let isFormValid = true;
+        inputs.forEach((input) => {
+          if (!validateField(input)) {
+            isFormValid = false;
+          }
+        });
+
+        if (!validatePasswordMatch()) {
+          isFormValid = false;
+        }
+
+        // Check terms agreement
+        const termsCheckbox = document.getElementById("terms");
+        if (!termsCheckbox.checked) {
+          showAlert(
+            "Please agree to the Terms of Service and Privacy Policy",
+            "error"
+          );
+          isFormValid = false;
+        }
+
+        if (!isFormValid) {
+          showAlert("Please fix the errors above before submitting", "error");
+          return;
+        }
+
+        // Show loading state
+        loading.style.display = "inline-block";
+        btnText.textContent = "Creating Account...";
+        registerBtn.disabled = true;
+
+        try {
+          // Prepare the data to send
+          const fn = document.getElementById("firstName").value;
+          const ln = document.getElementById("lastName").value;
+          const un = fn + " " + ln;
+          const formData = {
+            username: un,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+            confirmPassword: document.getElementById("confirmPassword").value,
+            address: document.getElementById("address").value,
+            role: "USER",
+          };
+
+          console.log(formData);
+
+          // Make API request
+          const response = await fetch("http://localhost:8080/auth/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+
+          // Check if request was successful
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Registration failed");
+          }
+
+          const data = await response.json();
+
+          // Show success message
+          createParticles();
+          showAlert(
+            "Account created successfully! Please check your email for verification.",
+            "success"
+          );
+
+          setTimeout(() => {
+            showAlert("Redirecting to login page...", "success");
+            // Here you would redirect to the login page
+            console.log("Redirecting to login...");
+            // window.location.href = "/login"; // Uncomment to actually redirect
+          }, 2000);
+        } catch (error) {
+          showAlert(
+            error.message || "Registration failed. Please try again.",
+            "error"
+          );
+        } finally {
+          // Reset button state
+          loading.style.display = "none";
+          btnText.textContent = "Create Account";
+          registerBtn.disabled = false;
+        }
+      });
+
+      // Alert system
+      function showAlert(message, type) {
+        const alertDiv = document.createElement("div");
+        alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        `;
+      }
+    </script>
+  </body>
+</html>

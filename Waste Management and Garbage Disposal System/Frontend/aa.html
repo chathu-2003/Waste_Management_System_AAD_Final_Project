@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Dashboard - Waste Management</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: #2c3e50;
+      }
+
+      /* Sidebar Styles */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 280px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-right: 1px solid rgba(46, 204, 113, 0.3);
+        padding: 2rem 0;
+        transition: transform 0.3s ease;
+        z-index: 1000;
+        overflow-y: auto;
+      }
+
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+
+      .sidebar-header {
+        text-align: center;
+        padding: 0 1.5rem 2rem;
+        border-bottom: 2px solid #2ecc71;
+        margin-bottom: 2rem;
+      }
+
+      .profile-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+
+      .profile-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        border: 3px solid #2ecc71;
+        object-fit: cover;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+      }
+
+      .profile-image:hover {
+        transform: scale(1.1);
+      }
+
+      .employee-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin: 0;
+      }
+
+      .employee-role {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        margin: 0;
+      }
+
+      .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .sidebar-menu li {
+        margin: 0;
+      }
+
+      .sidebar-menu a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        color: #2c3e50;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-left: 3px solid transparent;
+        font-weight: 500;
+      }
+
+      .sidebar-menu a:hover,
+      .sidebar-menu a.active {
+        background: rgba(46, 204, 113, 0.1);
+        border-left-color: #2ecc71;
+        color: #2ecc71;
+        transform: translateX(5px);
+      }
+
+      .sidebar-menu i {
+        margin-right: 0.75rem;
+        width: 20px;
+        text-align: center;
+      }
+
+      /* Auth Status Indicator */
+      .auth-status {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        right: 20px;
+        background: rgba(46, 204, 113, 0.1);
+        border: 1px solid rgba(46, 204, 113, 0.3);
+        border-radius: 10px;
+        padding: 0.75rem;
+        font-size: 0.8rem;
+      }
+
+      .auth-status.connected {
+        background: rgba(46, 204, 113, 0.1);
+        border-color: rgba(46, 204, 113, 0.3);
+        color: #27ae60;
+      }
+
+      .auth-status.disconnected {
+        background: rgba(231, 76, 60, 0.1);
+        border-color: rgba(231, 76, 60, 0.3);
+        color: #e74c3c;
+      }
+
+      /* Main Content */
+      .main-content {
+        margin-left: 280px;
+        min-height: 100vh;
+        transition: margin-left 0.3s ease;
+      }
+
+      .main-content.expanded {
+        margin-left: 0;
+      }
+
+      /* Top Header */
+      .top-header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1rem 2rem;
+        border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+        display: flex;
+        justify-content: between;
+        align-items: center;
+      }
+
+      .menu-toggle {
+        background: none;
+        border: none;
+        color: #2c3e50;
+        font-size: 1.5rem;
+        cursor: pointer;
+        display: none;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-left: auto;
+      }
+
+      .notification-bell {
+        position: relative;
+        background: none;
+        border: none;
+        color: #2c3e50;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+      }
+
+      .notification-bell:hover {
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+      }
+
+      .notification-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: #e74c3c;
+        color: white;
+        font-size: 0.7rem;
+        padding: 2px 6px;
+        border-radius: 50%;
+        min-width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Token Manager Button */
+      .token-manager-btn {
+        background: rgba(52, 152, 219, 0.1);
+        border: 1px solid rgba(52, 152, 219, 0.3);
+        color: #3498db;
+        padding: 0.25rem 0.5rem;
+        border-radius: 15px;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .token-manager-btn:hover {
+        background: rgba(52, 152, 219, 0.2);
+        transform: scale(1.05);
+      }
+
+      /* Content Sections */
+      .section {
+        display: none;
+        padding: 2rem;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .section.active-section {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Cards */
+      .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(46, 204, 113, 0.3);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        overflow: hidden;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(46, 204, 113, 0.3);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Tables */
+      .table {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        overflow: hidden;
+      }
+
+      .table thead th {
+        background: #2ecc71;
+        color: white;
+        border: none;
+        font-weight: 600;
+      }
+
+      .table tbody tr {
+        transition: background-color 0.3s ease;
+      }
+
+      .table tbody tr:hover {
+        background: rgba(46, 204, 113, 0.1);
+      }
+
+      /* Buttons */
+      .btn {
+        border-radius: 25px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-primary {
+        background: linear-gradient(45deg, #3498db, #2980b9);
+      }
+
+      .btn-success {
+        background: linear-gradient(45deg, #2ecc71, #27ae60);
+      }
+
+      .btn-warning {
+        background: linear-gradient(45deg, #f39c12, #e67e22);
+      }
+
+      .btn-danger {
+        background: linear-gradient(45deg, #e74c3c, #c0392b);
+      }
+
+      .btn-info {
+        background: linear-gradient(45deg, #3498db, #2980b9);
+      }
+
+      /* Status Badges */
+      .status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+
+      .badge-pending {
+        background: #f39c12;
+        color: white;
+      }
+      .badge-progress {
+        background: #3498db;
+        color: white;
+      }
+      .badge-completed {
+        background: #2ecc71;
+        color: white;
+      }
+
+      /* Form Controls */
+      .form-control,
+      .form-select {
+        border: 2px solid rgba(46, 204, 113, 0.3);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        transition: all 0.3s ease;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: #2ecc71;
+        box-shadow: 0 0 0 0.2rem rgba(46, 204, 113, 0.25);
+        background: white;
+      }
+
+      /* Loading Spinner */
+      .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #2ecc71;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Settings Specific Styles */
+      .settings-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(46, 204, 113, 0.3);
+      }
+
+      /* Notification List */
+      .notification-item {
+        background: rgba(255, 255, 255, 0.95);
+        border-left: 4px solid #2ecc71;
+        margin-bottom: 1rem;
+        border-radius: 10px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .notification-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .notification-item.unread {
+        border-left-color: #3498db;
+        background: rgba(52, 152, 219, 0.05);
+      }
+
+      .notification-item.warning {
+        border-left-color: #f39c12;
+        background: rgba(243, 156, 18, 0.05);
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+        }
+
+        .sidebar.show {
+          transform: translateX(0);
+        }
+
+        .main-content {
+          margin-left: 0;
+        }
+
+        .menu-toggle {
+          display: block;
+        }
+
+        .section {
+          padding: 1rem;
+        }
+
+        .stat-card {
+          margin-bottom: 1rem;
+        }
+
+        .auth-status {
+          position: relative;
+          bottom: auto;
+          left: auto;
+          right: auto;
+          margin: 1rem 0;
+        }
+      }
+
+      /* Welcome Animation */
+      .welcome-animation {
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-10px);
+        }
+        60% {
+          transform: translateY(-5px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="profile-section">
+          <img
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%232ecc71'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='40' fill='white'%3EJ%3C/text%3E%3C/svg%3E"
+            class="profile-image"
+            id="profileImage"
+            onclick="document.getElementById('profileUpload').click()"
+            title="Click to change profile picture"
+          />
+          <input
+            type="file"
+            id="profileUpload"
+            accept="image/*"
+            style="display: none"
+            onchange="changeProfilePicture(event)"
+          />
+          <h4 class="employee-name" id="employeeName">John Doe</h4>
+          <p class="employee-role" id="employeeRole">
+            Waste Collection Specialist
+          </p>
+        </div>
+        <h5 style="color: #2ecc71; margin-top: 1rem">
+          <i class="fas fa-recycle me-2"></i>Employee Portal
+        </h5>
+      </div>
+
+      <ul class="sidebar-menu">
+        <li>
+          <a
+            href="#"
+            onclick="showSection('dashboard')"
+            class="active"
+            id="nav-dashboard"
+          >
+            <i class="fas fa-chart-line"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('schedules')" id="nav-schedules">
+            <i class="fas fa-calendar-alt"></i> My Schedules
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('tasks')" id="nav-tasks">
+            <i class="fas fa-tasks"></i> My Tasks
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('update')" id="nav-update">
+            <i class="fas fa-edit"></i> Update Task
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('history')" id="nav-history">
+            <i class="fas fa-history"></i> History
+          </a>
+        </li>
+        <li>
+          <a
+            href="#"
+            onclick="showSection('notifications')"
+            id="nav-notifications"
+          >
+            <i class="fas fa-bell"></i> Notifications
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('profile')" id="nav-profile">
+            <i class="fas fa-user"></i> Profile
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="showSection('settings')" id="nav-settings">
+            <i class="fas fa-cog"></i> Settings
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </li>
+      </ul>
+
+      <!-- Auth Status -->
+      <div class="auth-status connected" id="authStatus">
+        <div class="d-flex align-items-center">
+          <i class="fas fa-shield-alt me-2"></i>
+          <span id="authStatusText">Authenticated</span>
+        </div>
+        <button
+          class="token-manager-btn mt-2 w-100"
+          onclick="showTokenManager()"
+        >
+          <i class="fas fa-key me-1"></i>Manage Token
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+      <!-- Top Header -->
+      <div class="top-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h4 class="mb-0" id="pageTitle">Dashboard</h4>
+        <div class="header-actions">
+          <button
+            class="notification-bell"
+            onclick="showSection('notifications')"
+          >
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationCount">3</span>
+          </button>
+          <button
+            class="token-manager-btn d-none d-md-inline"
+            onclick="showTokenManager()"
+          >
+            <i class="fas fa-key me-1"></i>Token
+          </button>
+          <div class="dropdown">
+            <button
+              class="btn btn-outline-success btn-sm dropdown-toggle"
+              type="button"
+              data-bs-toggle="dropdown"
+            >
+              <i class="fas fa-user me-2"></i
+              ><span id="headerUserName">John Doe</span>
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  onclick="showSection('profile')"
+                >
+                  <i class="fas fa-user me-2"></i>Profile
+                </a>
+              </li>
+              <li>
+                <a
+                  class="dropdown-item"
+                  href="#"
+                  onclick="showSection('settings')"
+                >
+                  <i class="fas fa-cog me-2"></i>Settings
+                </a>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" href="#" onclick="showTokenManager()">
+                  <i class="fas fa-key me-2"></i>Manage Token
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="#" onclick="logout()">
+                  <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Section -->
+      <div id="dashboard" class="section active-section">
+        <div class="d-flex align-items-center mb-4">
+          <h3 class="welcome-animation">
+            <i class="fas fa-hand-wave me-2" style="color: #f39c12"></i>
+            Welcome, <span id="welcomeName">John</span>!
+          </h3>
+          <span class="badge bg-success ms-3">Online</span>
+        </div>
+
+        <div class="row g-4 mb-4">
+          <div class="col-xl-3 col-md-6">
+            <div class="card stat-card p-4 text-center">
+              <i class="fas fa-calendar fa-3x mb-3" style="color: #3498db"></i>
+              <h5>Total Schedules</h5>
+              <h2 class="text-primary" id="totalSchedules">0</h2>
+              <small class="text-muted">All time</small>
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <div class="card stat-card p-4 text-center">
+              <i class="fas fa-clock fa-3x mb-3" style="color: #f39c12"></i>
+              <h5>Today's Schedules</h5>
+              <h2 class="text-warning" id="todaySchedules">0</h2>
+              <small class="text-muted">Scheduled for today</small>
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <div class="card stat-card p-4 text-center">
+              <i
+                class="fas fa-check-circle fa-3x mb-3"
+                style="color: #2ecc71"
+              ></i>
+              <h5>Completed</h5>
+              <h2 class="text-success" id="completedSchedules">0</h2>
+              <small class="text-muted">Successfully done</small>
+            </div>
+          </div>
+          <div class="col-xl-3 col-md-6">
+            <div class="card stat-card p-4 text-center">
+              <i
+                class="fas fa-exclamation-triangle fa-3x mb-3"
+                style="color: #e74c3c"
+              ></i>
+              <h5>Urgent</h5>
+              <h2 class="text-danger" id="urgentSchedules">0</h2>
+              <small class="text-muted">Needs attention</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card">
+              <div
+                class="card-header d-flex justify-content-between align-items-center"
+              >
+                <h5>
+                  <i class="fas fa-calendar-alt me-2"></i>Today's Schedule
+                </h5>
+                <button
+                  class="btn btn-sm btn-primary"
+                  onclick="loadTodaySchedule()"
+                >
+                  <i class="fas fa-sync-alt me-1"></i>Refresh
+                </button>
+              </div>
+              <div class="card-body">
+                <div class="list-group list-group-flush" id="todayScheduleList">
+                  <div class="text-center py-4">
+                    <div class="loading-spinner"></div>
+                    <p class="mt-2">Loading today's schedules...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header">
+                <h5><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+              </div>
+              <div class="card-body">
+                <div class="d-grid gap-2">
+                  <button
+                    class="btn btn-success"
+                    onclick="showSection('schedules')"
+                  >
+                    <i class="fas fa-calendar me-2"></i>View All Schedules
+                  </button>
+                  <button
+                    class="btn btn-primary"
+                    onclick="showSection('update')"
+                  >
+                    <i class="fas fa-edit me-2"></i>Update Schedule Status
+                  </button>
+                  <button class="btn btn-info" onclick="showSection('history')">
+                    <i class="fas fa-history me-2"></i>View History
+                  </button>
+                  <button class="btn btn-warning" onclick="reportIssue()">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Report Issue
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedules Section -->
+      <div id="schedules" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fas fa-calendar-alt me-2"></i>My Schedules</h3>
+          <div class="d-flex gap-2">
+            <button class="btn btn-success" onclick="showAddScheduleModal()">
+              <i class="fas fa-plus me-2"></i>Add Schedule
+            </button>
+            <button class="btn btn-primary" onclick="loadSchedules()">
+              <i class="fas fa-sync-alt me-2"></i>Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Controls -->
+        <div class="card mb-4">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-3">
+                <label class="form-label">Filter by Date</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="filterDate"
+                  onchange="filterSchedules()"
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Filter by Type</label>
+                <select
+                  class="form-select"
+                  id="filterType"
+                  onchange="filterSchedules()"
+                >
+                  <option value="">All Types</option>
+                  <option value="Pickup">Pickup</option>
+                  <option value="Delivery">Delivery</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Meeting">Meeting</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Search</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="searchSchedule"
+                  placeholder="Search by address or note"
+                  onkeyup="filterSchedules()"
+                />
+              </div>
+              <div class="col-md-3 d-flex align-items-end">
+                <button
+                  class="btn btn-outline-secondary"
+                  onclick="clearFilters()"
+                >
+                  <i class="fas fa-times me-1"></i>Clear Filters
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Address</th>
+                    <th>Date & Time</th>
+                    <th>Phone</th>
+                    <th>Type</th>
+                    <th>Note</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="schedulesTableBody">
+                  <tr>
+                    <td colspan="8" class="text-center py-4">
+                      <div class="loading-spinner"></div>
+                      <p class="mt-2">Loading schedules...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks Section -->
+      <div id="tasks" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h3><i class="fas fa-tasks me-2"></i>My Assigned Tasks</h3>
+          <button class="btn btn-primary" onclick="refreshTasks()">
+            <i class="fas fa-sync-alt me-2"></i>Refresh
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>Task ID</th>
+                    <th>User</th>
+                    <th>Address</th>
+                    <th>Date/Time</th>
+                    <th>Type</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTableBody">
+                  <tr>
+                    <td colspan="8" class="text-center py-4">
+                      <div class="loading-spinner"></div>
+                      <p class="mt-2">Loading tasks...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Update Task Section -->
+      <div id="update" class="section">
+        <h3 class="mb-4">
+          <i class="fas fa-edit me-2"></i>Update Schedule Status
+        </h3>
+
+        <div class="card">
+          <div class="card-body">
+            <form onsubmit="updateScheduleStatus(event)">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="scheduleId" class="form-label">
+                    <i class="fas fa-hashtag me-2"></i>Schedule ID
+                  </label>
+                  <input
+                    type="text"
+                    id="scheduleId"
+                    class="form-control"
+                    placeholder="Enter Schedule ID"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="newStatus" class="form-label">
+                    <i class="fas fa-flag me-2"></i>Status
+                  </label>
+                  <select id="newStatus" class="form-select" required>
+                    <option value="">Select Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="On Hold">On Hold</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="updateLocation" class="form-label">
+                    <i class="fas fa-map-marker-alt me-2"></i>Current Location
+                  </label>
+                  <input
+                    type="text"
+                    id="updateLocation"
+                    class="form-control"
+                    placeholder="Enter current location"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="completionTime" class="form-label">
+                    <i class="fas fa-clock me-2"></i>Completion Time
+                  </label>
+                  <input type="time" id="completionTime" class="form-control" />
+                </div>
+                <div class="col-12">
+                  <label for="updateNotes" class="form-label">
+                    <i class="fas fa-sticky-note me-2"></i>Notes / Comments
+                  </label>
+                  <textarea
+                    id="updateNotes"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Add any additional notes or comments..."
+                  ></textarea>
+                </div>
+                <div class="col-12">
+                  <label for="photos" class="form-label">
+                    <i class="fas fa-camera me-2"></i>Attach Photos (Optional)
+                  </label>
+                  <input
+                    type="file"
+                    id="photos"
+                    class="form-control"
+                    multiple
+                    accept="image/*"
+                  />
+                  <small class="text-muted"
+                    >You can upload multiple photos as proof of
+                    completion</small
+                  >
+                </div>
+              </div>
+
+              <div class="text-center mt-4">
+                <button type="submit" class="btn btn-success btn-lg">
+                  <i class="fas fa-save me-2"></i>Update Schedule
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-lg ms-2"
+                  onclick="clearUpdateForm()"
+                >
+                  <i class="fas fa-times me-2"></i>Clear Form
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Section -->
+      <div id="history" class="section">
+        <h3 class="mb-4">
+          <i class="fas fa-history me-2"></i>Schedule History
+        </h3>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <input
+              type="date"
+              class="form-control"
+              id="historyFilterDate"
+              onchange="filterHistory()"
+              placeholder="Filter by date"
+            />
+          </div>
+          <div class="col-md-6">
+            <select
+              class="form-select"
+              id="historyFilterType"
+              onchange="filterHistory()"
+            >
+              <option value="">All Types</option>
+              <option value="Pickup">Pickup</option>
+              <option value="Delivery">Delivery</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Meeting">Meeting</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Address</th>
+                    <th>Date/Time</th>
+                    <th>Type</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr>
+                    <td colspan="8" class="text-center py-4">
+                      <div class="loading-spinner"></div>
+                      <p class="mt-2">Loading history...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Section -->
+      <div id="notifications" class="section">
+        <h3 class="mb-4"><i class="fas fa-bell me-2"></i>Notifications</h3>
+
+        <div class="row">
+          <div class="col-md-8">
+            <div class="notification-item unread">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6>
+                    <i class="fas fa-exclamation-circle me-2 text-primary"></i
+                    >New Schedule Assigned
+                  </h6>
+                  <p class="mb-1">
+                    You have been assigned a new schedule in Panadura area.
+                  </p>
+                  <small class="text-muted">2 hours ago</small>
+                </div>
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  onclick="markAsRead(this)"
+                >
+                  Mark Read
+                </button>
+              </div>
+            </div>
+
+            <div class="notification-item warning unread">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6>
+                    <i class="fas fa-clock me-2 text-warning"></i>Schedule
+                    Reminder
+                  </h6>
+                  <p class="mb-1">Your next appointment is in 30 minutes.</p>
+                  <small class="text-muted">30 minutes ago</small>
+                </div>
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  onclick="markAsRead(this)"
+                >
+                  Mark Read
+                </button>
+              </div>
+            </div>
+
+            <div class="notification-item">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6>
+                    <i class="fas fa-check-circle me-2 text-success"></i
+                    >Schedule Completed
+                  </h6>
+                  <p class="mb-1">
+                    Schedule has been successfully completed and approved.
+                  </p>
+                  <small class="text-muted">1 day ago</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="notification-item">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6>
+                    <i class="fas fa-info-circle me-2 text-info"></i>System
+                    Update
+                  </h6>
+                  <p class="mb-1">
+                    The employee portal will undergo maintenance tonight from 11
+                    PM to 1 AM.
+                  </p>
+                  <small class="text-muted">2 days ago</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="card">
+              <div class="card-header">
+                <h6><i class="fas fa-cog me-2"></i>Notification Settings</h6>
+              </div>
+              <div class="card-body">
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="emailNotif"
+                    checked
+                  />
+                  <label class="form-check-label" for="emailNotif">
+                    Email Notifications
+                  </label>
+                </div>
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="smsNotif"
+                    checked
+                  />
+                  <label class="form-check-label" for="smsNotif">
+                    SMS Notifications
+                  </label>
+                </div>
+                <div class="form-check mb-2">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="pushNotif"
+                    checked
+                  />
+                  <label class="form-check-label" for="pushNotif">
+                    Push Notifications
+                  </label>
+                </div>
+                <button
+                  class="btn btn-primary btn-sm mt-2"
+                  onclick="saveNotificationSettings()"
+                >
+                  <i class="fas fa-save me-2"></i>Save Settings
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Section -->
+      <div id="profile" class="section">
+        <h3 class="mb-4"><i class="fas fa-user me-2"></i>My Profile</h3>
+
+        <div class="row">
+          <div class="col-md-4">
+            <div class="card text-center">
+              <div class="card-body">
+                <img
+                  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Ccircle cx='75' cy='75' r='75' fill='%232ecc71'/%3E%3Ctext x='75' y='75' text-anchor='middle' dy='0.3em' font-family='Arial' font-size='60' fill='white'%3EJ%3C/text%3E%3C/svg%3E"
+                  class="rounded-circle mb-3"
+                  width="150"
+                  height="150"
+                />
+                <h4 id="profileName">John Doe</h4>
+                <p class="text-muted" id="profileRole">
+                  Waste Collection Specialist
+                </p>
+                <p class="text-muted">
+                  Employee ID: <span id="profileEmployeeId">EMP001</span>
+                </p>
+                <button class="btn btn-success" onclick="editProfile()">
+                  <i class="fas fa-edit me-2"></i>Edit Profile
+                </button>
+              </div>
+            </div>
+
+            <div class="card mt-3">
+              <div class="card-header">
+                <h6><i class="fas fa-chart-bar me-2"></i>Performance Stats</h6>
+              </div>
+              <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Schedules Completed</span>
+                  <strong id="completedCount">0</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>Average Rating</span>
+                  <strong>4.8/5</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span>On-time Rate</span>
+                  <strong>95%</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span>Experience</span>
+                  <strong>2 Years</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-8">
+            <div class="card">
+              <div class="card-header">
+                <h6>
+                  <i class="fas fa-info-circle me-2"></i>Personal Information
+                </h6>
+              </div>
+              <div class="card-body">
+                <form id="profileForm">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Full Name</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        value="John Doe"
+                        id="fullName"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Employee ID</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        value="EMP001"
+                        id="employeeIdField"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Email</label>
+                      <input
+                        type="email"
+                        class="form-control"
+                        value="john.doe@waste.lk"
+                        id="email"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Phone</label>
+                      <input
+                        type="tel"
+                        class="form-control"
+                        value="+94 77 123 4567"
+                        id="phone"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Department</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        value="Waste Collection"
+                        id="department"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Join Date</label>
+                      <input
+                        type="text"
+                        class="form-control"
+                        value="2023-01-15"
+                        id="joinDate"
+                        readonly
+                      />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Address</label>
+                      <textarea
+                        class="form-control"
+                        rows="3"
+                        id="address"
+                        readonly
+                      >
+123 Main Street, Negombo, Western Province, Sri Lanka</textarea
+                      >
+                    </div>
+                  </div>
+
+                  <div class="mt-3" id="profileButtons" style="display: none">
+                    <button
+                      type="button"
+                      class="btn btn-success"
+                      onclick="saveProfile()"
+                    >
+                      <i class="fas fa-save me-2"></i>Save Changes
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary ms-2"
+                      onclick="cancelEdit()"
+                    >
+                      <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Section -->
+      <div id="settings" class="section">
+        <h3 class="mb-4"><i class="fas fa-cog me-2"></i>Settings</h3>
+
+        <div class="settings-card">
+          <h5><i class="fas fa-shield-alt me-2"></i>Authentication Settings</h5>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Current Token Status</label>
+              <div class="form-control" readonly id="tokenStatusDisplay">
+                <i class="fas fa-shield-alt me-2 text-success"></i>
+                Token Active - Expires: <span id="tokenExpiry">Never</span>
+              </div>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary" onclick="showTokenManager()">
+                <i class="fas fa-key me-2"></i>Manage Authentication Token
+              </button>
+              <button class="btn btn-warning ms-2" onclick="refreshToken()">
+                <i class="fas fa-sync-alt me-2"></i>Refresh Token
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h5><i class="fas fa-palette me-2"></i>Theme Settings</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Theme Mode</label>
+              <select
+                class="form-select"
+                id="themeMode"
+                onchange="changeTheme()"
+              >
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+                <option value="auto">Auto (System)</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Language</label>
+              <select class="form-select" id="language">
+                <option value="en">English</option>
+                <option value="si">සිංහල</option>
+                <option value="ta">தமிழ்</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h5><i class="fas fa-lock me-2"></i>Security Settings</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Current Password</label>
+              <input
+                type="password"
+                class="form-control"
+                placeholder="Enter current password"
+                id="currentPassword"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">New Password</label>
+              <input
+                type="password"
+                class="form-control"
+                placeholder="Enter new password"
+                id="newPassword"
+              />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confirm Password</label>
+              <input
+                type="password"
+                class="form-control"
+                placeholder="Confirm new password"
+                id="confirmPassword"
+              />
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+              <button class="btn btn-warning" onclick="changePassword()">
+                <i class="fas fa-key me-2"></i>Change Password
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h5><i class="fas fa-bell me-2"></i>Notification Preferences</h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="taskNotifications"
+                  checked
+                />
+                <label class="form-check-label" for="taskNotifications">
+                  Schedule Notifications
+                </label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="scheduleNotifications"
+                  checked
+                />
+                <label class="form-check-label" for="scheduleNotifications">
+                  Schedule Updates
+                </label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="systemNotifications"
+                />
+                <label class="form-check-label" for="systemNotifications">
+                  System Alerts
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button class="btn btn-success btn-lg" onclick="saveSettings()">
+            <i class="fas fa-save me-2"></i>Save All Settings
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Schedule Modal -->
+    <div class="modal fade" id="addScheduleModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="fas fa-plus me-2"></i>Add New Schedule
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addScheduleForm">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="newUser" class="form-label"
+                    >User/Client Name</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="newUser"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="newPhone" class="form-label">Phone Number</label>
+                  <input
+                    type="tel"
+                    class="form-control"
+                    id="newPhone"
+                    required
+                  />
+                </div>
+                <div class="col-12">
+                  <label for="newAddress" class="form-label">Address</label>
+                  <textarea
+                    class="form-control"
+                    id="newAddress"
+                    rows="2"
+                    required
+                  ></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label for="newDate" class="form-label">Date</label>
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="newDate"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="newTime" class="form-label">Time</label>
+                  <input
+                    type="time"
+                    class="form-control"
+                    id="newTime"
+                    required
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="newType" class="form-label">Type</label>
+                  <select class="form-select" id="newType" required>
+                    <option value="">Select Type</option>
+                    <option value="Pickup">Pickup</option>
+                    <option value="Delivery">Delivery</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Meeting">Meeting</option>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label for="newNote" class="form-label">Notes</label>
+                  <textarea
+                    class="form-control"
+                    id="newNote"
+                    rows="3"
+                  ></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-success"
+              onclick="saveNewSchedule()"
+            >
+              <i class="fas fa-save me-2"></i>Save Schedule
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // Authentication Configuration
+      const AUTH_CONFIG = {
+        API_BASE_URL: 'http://127.0.0.1:8080',
+        TOKEN_KEY: 'waste_mgmt_token',
+        USER_KEY: 'waste_mgmt_user'
+      };
+
+      // API Configuration
+      const API_ENDPOINTS = {
+        schedules: {
+          save: '/schedule/save',
+          retrieve: '/schedule/retrieve',
+          delete: '/schedule/delete-employee',
+          update: '/schedule/update-employee',
+          getByEmployee: '/schedule/get-employee'
+        },
+        auth: {
+          verify: '/auth/verify',
+          user: '/auth/user',
+          refresh: '/auth/refresh'
+        }
+      };
+
+      // Global variables
+      let currentSection = 'dashboard';
+      let allSchedules = [];
+      let authToken = null;
+      let userData = {
+        name: 'John Doe',
+        role: 'Waste Collection Specialist',
+        employeeId: 'EMP001',
+        email: 'john.doe@waste.lk',
+        phone: '+94 77 123 4567'
+      };
+
+      // Authentication Manager Class
+      class AuthManager {
+        constructor() {
+          this.token = localStorage.getItem(AUTH_CONFIG.TOKEN_KEY) || sessionStorage.getItem(AUTH_CONFIG.TOKEN_KEY);
+          this.user = JSON.parse(localStorage.getItem(AUTH_CONFIG.USER_KEY) || sessionStorage.getItem(AUTH_CONFIG.USER_KEY) || 'null');
+          this.checkAuthStatus();
+        }
+
+        checkAuthStatus() {
+          if (this.token && this.user) {
+            authToken = this.token;
+            userData = this.user;
+            this.updateUI();
+            this.updateAuthStatus(true);
+          } else {
+            this.updateAuthStatus(false);
+            this.showTokenInput();
+          }
+        }
+
+        updateUI() {
+          // Update user information in the UI
+          document.getElementById('employeeName').textContent = this.user.name || userData.name;
+          document.getElementById('employeeRole').textContent = this.user.role || userData.role;
+          document.getElementById('welcomeName').textContent = (this.user.name || userData.name).split(' ')[0];
+          document.getElementById('headerUserName').textContent = this.user.name || userData.name;
+          document.getElementById('profileName').textContent = this.user.name || userData.name;
+          document.getElementById('profileRole').textContent = this.user.role || userData.role;
+          document.getElementById('profileEmployeeId').textContent = this.user.employeeId || userData.employeeId;
+
+          // Update profile form
+          if (document.getElementById('fullName')) {
+            document.getElementById('fullName').value = this.user.name || userData.name;
+            document.getElementById('employeeIdField').value = this.user.employeeId || userData.employeeId;
+            document.getElementById('email').value = this.user.email || userData.email;
+            document.getElementById('phone').value = this.user.phone || userData.phone;
+            document.getElementById('department').value = this.user.department || 'Waste Collection';
+          }
+        }
+
+        updateAuthStatus(isAuthenticated) {
+          const authStatus = document.getElementById('authStatus');
+          const authStatusText = document.getElementById('authStatusText');
+
+          if (isAuthenticated) {
+            authStatus.className = 'auth-status connected';
+            authStatusText.textContent = 'Authenticated';
+          } else {
+            authStatus.className = 'auth-status disconnected';
+            authStatusText.textContent = 'Not Authenticated';
+          }
+        }
+
+        showTokenInput() {
+          Swal.fire({
+            title: 'Authentication Required',
+            html: `
+              <div class="text-start">
+                <p>Please enter your authentication token to continue:</p>
+                <input type="text" id="tokenInput" class="form-control" placeholder="Paste your authentication token here..." style="margin-bottom: 15px;">
+                <small class="text-muted">Contact your administrator if you don't have a token.</small>
+              </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Authenticate',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#2ecc71',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            preConfirm: () => {
+              const token = document.getElementById('tokenInput').value.trim();
+              if (!token) {
+                Swal.showValidationMessage('Please enter a token');
+                return false;
+              }
+              return token;
+            }
+          }).then((result) => {
+            if (result.isConfirmed) {
+              this.authenticateWithToken(result.value);
+            } else {
+              // Show limited access message
+              this.showLimitedAccess();
+            }
+          });
+        }
+
+        showLimitedAccess() {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Limited Access',
+            text: 'Without authentication, you have limited access to features.',
+            confirmButtonColor: '#f39c12'
+          });
+        }
+
+        async authenticateWithToken(token) {
+          try {
+            // Store token temporarily
+            this.token = token;
+            authToken = token;
+
+            // Show loading
+            Swal.fire({
+              title: 'Authenticating...',
+              html: 'Please wait while we verify your token.',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              didOpen: () => {
+                Swal.showLoading();
+              }
+            });
+
+            // Verify token
+            const isValid = await this.verifyToken();
+
+            if (isValid) {
+              // Get user information
+              const userResponse = await this.getUserInfo();
+
+              if (userResponse) {
+                this.user = userResponse;
+                userData = userResponse;
+
+                // Store authentication data
+                localStorage.setItem(AUTH_CONFIG.TOKEN_KEY, token);
+                localStorage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(userResponse));
+
+                this.updateUI();
+                this.updateAuthStatus(true);
+
+                Swal.fire({
+                  icon: 'success',
+                  title: 'Authentication Successful',
+                  text: Welcome ${userResponse.name}!,
+                  timer: 2000,
+                  showConfirmButton: false
+                });
+
+                // Load dashboard data
+                await this.loadInitialData();
+
+              } else {
+                throw new Error('Failed to retrieve user information');
+              }
+            } else {
+              throw new Error('Invalid or expired token');
+            }
+
+          } catch (error) {
+            console.error('Authentication error:', error);
+            this.clearAuth();
+
+            Swal.fire({
+              icon: 'error',
+              title: 'Authentication Failed',
+              text: error.message || 'Invalid token. Please check and try again.',
+              confirmButtonColor: '#e74c3c'
+            }).then(() => {
+              this.showTokenInput();
+            });
+          }
+        }
+
+        async verifyToken() {
+          try {
+            const response = await this.apiCall(API_ENDPOINTS.auth.verify, 'POST');
+            return response.valid || response.success;
+          } catch (error) {
+            console.error('Token verification failed:', error);
+            return false;
+          }
+        }
+
+        async getUserInfo() {
+          try {
+            const response = await this.apiCall(API_ENDPOINTS.auth.user, 'GET');
+            return response.user || response.data;
+          } catch (error) {
+            console.error('Failed to get user info:', error);
+            return null;
+          }
+        }
+
+        async loadInitialData() {
+          try {
+            await loadSchedules();
+            await loadTodaySchedule();
+          } catch (error) {
+            console.error('Failed to load initial data:', error);
+          }
+        }
+
+        async apiCall(endpoint, method = 'GET', data = null) {
+          const options = {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            }
+          };
+
+          if (this.token) {
+            options.headers['Authorization'] = Bearer ${this.token};
+          }
+
+          if (data && (method === 'POST' || method === 'PUT')) {
+            options.body = JSON.stringify(data);
+          }
+
+          const url = method === 'GET' && data ?
+            ${AUTH_CONFIG.API_BASE_URL}${endpoint}?${new URLSearchParams(data)} :
+            ${AUTH_CONFIG.API_BASE_URL}${endpoint};
+
+          const response = await fetch(url, options);
+
+          if (!response.ok) {
+            throw new Error(HTTP error! status: ${response.status});
+          }
+
+          return await response.json();
+        }
+
+        clearAuth() {
+          this.token = null;
+          this.user = null;
+          authToken = null;
+          localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
+          localStorage.removeItem(AUTH_CONFIG.USER_KEY);
+          sessionStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
+          sessionStorage.removeItem(AUTH_CONFIG.USER_KEY);
+          this.updateAuthStatus(false);
+        }
+
+        getAuthHeaders() {
+          return this.token ? { 'Authorization': Bearer ${this.token} } : {};
+        }
+
+        isAuthenticated() {
+          return !!this.token;
+        }
+      }
+
+      // Initialize Auth Manager
+      let authManager;
+
+      // Enhanced API Functions with Authentication
+      async function apiCall(endpoint, method = 'GET', data = null) {
+        try {
+          const options = {
+            method: method,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              ...authManager.getAuthHeaders()
+            }
+          };
+
+          if (data && (method === 'POST' || method === 'PUT')) {
+            options.body = JSON.stringify(data);
+          }
+
+          const url = method === 'GET' && data ?
+            ${AUTH_CONFIG.API_BASE_URL}${endpoint}?${new URLSearchParams(data)} :
+            ${AUTH_CONFIG.API_BASE_URL}${endpoint};
+
+          const response = await fetch(url, options);
+
+          if (response.status === 401) {
+            // Token expired or invalid
+            authManager.clearAuth();
+            authManager.showTokenInput();
+            throw new Error('Authentication required');
+          }
+
+          if (!response.ok) {
+            throw new Error(HTTP error! status: ${response.status});
+          }
+
+          return await response.json();
+        } catch (error) {
+          console.error('API call failed:', error);
+          throw error;
+        }
+      }
+
+      // Token Management Functions
+      function showTokenManager() {
+        const currentToken = authManager.token;
+
+        Swal.fire({
+          title: 'Authentication Token Manager',
+          html: `
+            <div class="text-start">
+              <div class="mb-3">
+                <label class="form-label"><strong>Current Token:</strong></label>
+                <textarea class="form-control" readonly rows="2" style="font-family: monospace; font-size: 11px;">${currentToken ? currentToken.substring(0, 100) + '...' : 'No token found'}</textarea>
+                <small class="text-muted">Token Status: ${authManager.isAuthenticated() ? '✅ Active' : '❌ Inactive'}</small>
+              </div>
+              <div class="mb-3">
+                <label class="form-label"><strong>New Token:</strong></label>
+                <textarea id="newTokenInput" class="form-control" rows="3" placeholder="Paste new authentication token here..."></textarea>
+              </div>
+              <div class="mb-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="rememberNewToken" checked>
+                  <label class="form-check-label" for="rememberNewToken">
+                    Remember this token (store in localStorage)
+                  </label>
+                </div>
+              </div>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Update Token',
+          cancelButtonText: 'Cancel',
+          confirmButtonColor: '#2ecc71',
+          width: '600px',
+          preConfirm: () => {
+            const newToken = document.getElementById('newTokenInput').value.trim();
+            const remember = document.getElementById('rememberNewToken').checked;
+
+            if (!newToken) {
+              Swal.showValidationMessage('Please enter a token');
+              return false;
+            }
+
+            return { newToken, remember };
+          }
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            const { newToken, remember } = result.value;
+
+            // Show loading
+            Swal.fire({
+              title: 'Updating Token...',
+              html: 'Please wait while we verify the new token.',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              didOpen: () => {
+                Swal.showLoading();
+              }
+            });
+
+            try {
+              // Backup current token
+              const oldToken = authManager.token;
+
+              // Set new token
+              authManager.token = newToken;
+              authToken = newToken;
+
+              // Verify new token
+              const isValid = await authManager.verifyToken();
+
+              if (isValid) {
+                // Get updated user info
+                const userInfo = await authManager.getUserInfo();
+
+                if (userInfo) {
+                  authManager.user = userInfo;
+                  userData = userInfo;
+
+                  // Store new token
+                  if (remember) {
+                    localStorage.setItem(AUTH_CONFIG.TOKEN_KEY, newToken);
+                    localStorage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(userInfo));
+                    // Clear session storage
+                    sessionStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
+                    sessionStorage.removeItem(AUTH_CONFIG.USER_KEY);
+                  } else {
+                    sessionStorage.setItem(AUTH_CONFIG.TOKEN_KEY, newToken);
+                    sessionStorage.setItem(AUTH_CONFIG.USER_KEY, JSON.stringify(userInfo));
+                    // Clear local storage
+                    localStorage.removeItem(AUTH_CONFIG.TOKEN_KEY);
+                    localStorage.removeItem(AUTH_CONFIG.USER_KEY);
+                  }
+
+                  authManager.updateUI();
+                  authManager.updateAuthStatus(true);
+
+                  Swal.fire({
+                    icon: 'success',
+                    title: 'Token Updated',
+                    text: 'Authentication token has been updated successfully.',
+                    timer: 2000,
+                    showConfirmButton: false
+                  });
+
+                } else {
+                  throw new Error('Failed to retrieve user information with new token');
+                }
+              } else {
+                // Restore old token
+                authManager.token = oldToken;
+                authToken = oldToken;
+                throw new Error('Invalid token');
+              }
+
+            } catch (error) {
+              console.error('Token update error:', error);
+              Swal.fire({
+                icon: 'error',
+                title: 'Token Update Failed',
+                text: error.message || 'The provided token is invalid or expired.',
+                confirmButtonColor: '#e74c3c'
+              });
+            }
+          }
+        });
+      }
+
+      async function refreshToken() {
+        if (!authManager.isAuthenticated()) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'No Token',
+            text: 'No authentication token found to refresh.',
+            confirmButtonColor: '#f39c12'
+          });
+          return;
+        }
+
+        try {
+          Swal.fire({
+            title: 'Refreshing Token...',
+            html: 'Please wait while we refresh your authentication token.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+              Swal.showLoading();
+            }
+          });
+
+          const response = await authManager.apiCall(API_ENDPOINTS.auth.refresh, 'POST');
+
+          if (response.token) {
+            authManager.token = response.token;
+            authToken = response.token;
+
+            // Update stored token
+            if (localStorage.getItem(AUTH_CONFIG.TOKEN_KEY)) {
+              localStorage.setItem(AUTH_CONFIG.TOKEN_KEY, response.token);
+            } else {
+              sessionStorage.setItem(AUTH_CONFIG.TOKEN_KEY, response.token);
+            }
+
+            Swal.fire({
+              icon: 'success',
+              title: 'Token Refreshed',
+              text: 'Your authentication token has been refreshed successfully.',
+              timer: 2000,
+              showConfirmButton: false
+            });
+
+          } else {
+            throw new Error('Failed to refresh token');
+          }
+
+        } catch (error) {
+          console.error('Token refresh error:', error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Refresh Failed',
+            text: 'Failed to refresh token. You may need to authenticate again.',
+            confirmButtonColor: '#e74c3c'
+          }).then(() => {
+            authManager.clearAuth();
+            authManager.showTokenInput();
+          });
+        }
+      }
+
+      // Schedule Management Functions (with authentication)
+      async function loadSchedules() {
+        if (!authManager.isAuthenticated()) {
+          showError('schedulesTableBody', 'Authentication required to load schedules.');
+          return;
+        }
+
+        try {
+          showLoading('schedulesTableBody');
+          const response = await apiCall(API_ENDPOINTS.schedules.retrieve);
+
+          if (response.status === 200) {
+            allSchedules = response.data || [];
+            displaySchedules(allSchedules);
+            updateDashboardStats();
+          } else {
+            throw new Error(response.message || 'Failed to load schedules');
+          }
+        } catch (error) {
+          console.error('Error loading schedules:', error);
+          showError('schedulesTableBody', 'Failed to load schedules. Please try again.');
+
+          if (error.message === 'Authentication required') {
+            return; // Auth manager will handle this
+          }
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Loading Error',
+            text: 'Failed to load schedules. Please check your connection and try again.',
+            confirmButtonColor: '#e74c3c'
+          });
+        }
+      }
+
+      function displaySchedules(schedules) {
+        const tbody = document.getElementById('schedulesTableBody');
+
+        if (!schedules || schedules.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="text-center py-4">
+                <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                <p>No schedules found</p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = schedules.map(schedule => `
+          <tr>
+            <td><strong>#${schedule.id}</strong></td>
+            <td>${schedule.user}</td>
+            <td><i class="fas fa-map-marker-alt me-1 text-primary"></i>${schedule.address}</td>
+            <td>
+              <strong>${schedule.date}</strong><br>
+              <small class="text-muted">${schedule.time}</small>
+            </td>
+            <td><a href="tel:${schedule.phone}" class="text-decoration-none">${schedule.phone}</a></td>
+            <td><span class="badge bg-info">${schedule.type}</span></td>
+            <td>
+              <span class="text-muted" title="${schedule.note || 'No notes'}" style="max-width: 100px; display: inline-block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${schedule.note || 'No notes'}
+              </span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" onclick="viewScheduleDetails(${schedule.id})" title="View Details">
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button class="btn btn-outline-success" onclick="editSchedule(${schedule.id})" title="Edit">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-outline-danger" onclick="deleteSchedule(${schedule.id})" title="Delete">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      async function saveNewSchedule() {
+        if (!authManager.isAuthenticated()) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Authentication Required',
+            text: 'Please authenticate to save schedules.',
+            confirmButtonColor: '#f39c12'
+          });
+          return;
+        }
+
+        const form = document.getElementById('addScheduleForm');
+
+        const scheduleData = {
+          user: document.getElementById('newUser').value,
+          address: document.getElementById('newAddress').value,
+          date: document.getElementById('newDate').value,
+          time: document.getElementById('newTime').value,
+          phone: document.getElementById('newPhone').value,
+          type: document.getElementById('newType').value,
+          note: document.getElementById('newNote').value
+        };
+
+        // Validation
+        if (!scheduleData.user || !scheduleData.address || !scheduleData.date ||
+            !scheduleData.time || !scheduleData.phone || !scheduleData.type) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Missing Information',
+            text: 'Please fill in all required fields.',
+            confirmButtonColor: '#e74c3c'
+          });
+          return;
+        }
+
+        try {
+          const response = await apiCall(API_ENDPOINTS.schedules.save, 'POST', scheduleData);
+
+          if (response.status === 200) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Schedule Added',
+              text: 'New schedule has been created successfully!',
+              confirmButtonColor: '#2ecc71'
+            });
+
+            // Close modal and refresh data
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addScheduleModal'));
+            modal.hide();
+            form.reset();
+
+            // Refresh schedules
+            await loadSchedules();
+          } else {
+            throw new Error(response.message || 'Failed to save schedule');
+          }
+        } catch (error) {
+          console.error('Error saving schedule:', error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Save Error',
+            text: 'Failed to save schedule. Please try again.',
+            confirmButtonColor: '#e74c3c'
+          });
+        }
+      }
+
+      // Dashboard Functions
+      async function loadTodaySchedule() {
+        try {
+          const todayScheduleList = document.getElementById('todayScheduleList');
+          if (!todayScheduleList) return;
+
+          todayScheduleList.innerHTML = `
+            <div class="text-center py-4">
+              <div class="loading-spinner"></div>
+              <p class="mt-2">Loading today's schedules...</p>
+            </div>
+          `;
+
+          if (!authManager.isAuthenticated()) {
+            todayScheduleList.innerHTML = `
+              <div class="text-center py-4">
+                <i class="fas fa-lock fa-2x text-muted mb-2"></i>
+                <p>Authentication required to view schedules</p>
+              </div>
+            `;
+            return;
+          }
+
+          const today = new Date().toISOString().split('T')[0];
+          const todaySchedules = allSchedules.filter(schedule => schedule.date === today);
+
+          if (todaySchedules.length === 0) {
+            todayScheduleList.innerHTML = `
+              <div class="text-center py-4">
+                <i class="fas fa-calendar-check fa-2x text-muted mb-2"></i>
+                <p>No schedules for today</p>
+              </div>
+            `;
+            return;
+          }
+
+          todayScheduleList.innerHTML = todaySchedules.map(schedule => `
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <i class="fas fa-map-marker-alt me-2 text-primary"></i>
+                <strong>${schedule.user} - ${schedule.address}</strong>
+                <br><small class="text-muted">${schedule.time} | ${schedule.type}</small>
+              </div>
+              <span class="badge badge-pending">Scheduled</span>
+            </div>
+          `).join('');
+        } catch (error) {
+          console.error('Error loading today\'s schedule:', error);
+          const todayScheduleList = document.getElementById('todayScheduleList');
+          if (todayScheduleList) {
+            todayScheduleList.innerHTML = `
+              <div class="text-center py-4 text-danger">
+                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                <p>Error loading today's schedule</p>
+              </div>
+            `;
+          }
+        }
+      }
+
+      function updateDashboardStats() {
+        const today = new Date().toISOString().split('T')[0];
+        const todaySchedules = allSchedules.filter(schedule => schedule.date === today);
+
+        // Update stats
+        const totalSchedulesEl = document.getElementById('totalSchedules');
+        const todaySchedulesEl = document.getElementById('todaySchedules');
+        const completedSchedulesEl = document.getElementById('completedSchedules');
+        const urgentSchedulesEl = document.getElementById('urgentSchedules');
+        const completedCountEl = document.getElementById('completedCount');
+
+        if (totalSchedulesEl) totalSchedulesEl.textContent = allSchedules.length;
+        if (todaySchedulesEl) todaySchedulesEl.textContent = todaySchedules.length;
+        if (completedSchedulesEl) {
+          completedSchedulesEl.textContent = allSchedules.filter(schedule => schedule.status === 'Completed').length;
+        }
+        if (urgentSchedulesEl) {
+          urgentSchedulesEl.textContent = allSchedules.filter(schedule => schedule.type === 'Urgent' || schedule.priority === 'High').length;
+        }
+        if (completedCountEl) {
+          const completedCount = allSchedules.filter(schedule => schedule.status === 'Completed').length;
+          completedCountEl.textContent = completedCount;
+        }
+      }
+
+      // Navigation Functions
+      function showSection(sectionId) {
+        // Hide all sections
+        const sections = document.querySelectorAll('.section');
+        sections.forEach(section => {
+          section.classList.remove('active-section');
+        });
+
+        // Show selected section
+        const targetSection = document.getElementById(sectionId);
+        if (targetSection) {
+          targetSection.classList.add('active-section');
+        }
+
+        // Update navigation
+        const navItems = document.querySelectorAll('.sidebar-menu a');
+        navItems.forEach(item => {
+          item.classList.remove('active');
+        });
+
+        const navElement = document.getElementById('nav-' + sectionId);
+        if (navElement) {
+          navElement.classList.add('active');
+        }
+
+        // Update page title
+        const titles = {
+          'dashboard': 'Dashboard',
+          'schedules': 'My Schedules',
+          'tasks': 'My Tasks',
+          'update': 'Update Schedule',
+          'history': 'History',
+          'notifications': 'Notifications',
+          'profile': 'Profile',
+          'settings': 'Settings'
+        };
+
+        const pageTitleEl = document.getElementById('pageTitle');
+        if (pageTitleEl) {
+          pageTitleEl.textContent = titles[sectionId] || sectionId;
+        }
+
+        currentSection = sectionId;
+
+        // Load data when switching to certain sections
+        if (sectionId === 'schedules') {
+          loadSchedules();
+        } else if (sectionId === 'tasks') {
+          loadTasks();
+        } else if (sectionId === 'history') {
+          loadHistory();
+        }
+
+        // Update notification count when viewing notifications
+        if (sectionId === 'notifications') {
+          const notificationCountEl = document.getElementById('notificationCount');
+          if (notificationCountEl) {
+            notificationCountEl.textContent = '0';
+          }
+        }
+      }
+
+      // Utility Functions
+      function showLoading(elementId) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+
+        element.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center py-4">
+              <div class="loading-spinner"></div>
+              <p class="mt-2">Loading...</p>
+            </td>
+          </tr>
+        `;
+      }
+
+      function showError(elementId, message) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+
+        element.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center py-4 text-danger">
+              <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+              <p>${message}</p>
+              <button class="btn btn-outline-primary btn-sm" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-1"></i>Retry
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      // Other required functions (simplified for authentication demo)
+      function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+
+        if (sidebar && mainContent) {
+          sidebar.classList.toggle('show');
+          mainContent.classList.toggle('expanded');
+        }
+      }
+
+      function logout() {
+        Swal.fire({
+          title: 'Logout Confirmation',
+          text: 'Are you sure you want to logout?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#e74c3c',
+          cancelButtonColor: '#3498db',
+          confirmButtonText: 'Yes, logout',
+          cancelButtonText: 'Cancel'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            authManager.clearAuth();
+
+            Swal.fire({
+              icon: 'success',
+              title: 'Logged Out',
+              text: 'You have been logged out successfully.',
+              timer: 2000,
+              showConfirmButton: false
+            }).then(() => {
+              location.reload();
+            });
+          }
+        });
+      }
+
+      // Placeholder functions for remaining features
+      function loadTasks() { console.log('loadTasks called'); }
+      function loadHistory() { console.log('loadHistory called'); }
+      function viewScheduleDetails(id) { console.log('viewScheduleDetails:', id); }
+      function editSchedule(id) {
+        document.getElementById('scheduleId').value = id;
+        showSection('update');
+      }
+      function deleteSchedule(id) { console.log('deleteSchedule:', id); }
+      function showAddScheduleModal() {
+        const modal = new bootstrap.Modal(document.getElementById('addScheduleModal'));
+        modal.show();
+      }
+      function updateScheduleStatus(event) {
+        event.preventDefault();
+        console.log('updateScheduleStatus called');
+      }
+      function clearUpdateForm() {
+        const fields = ['scheduleId', 'newStatus', 'updateLocation', 'completionTime', 'updateNotes'];
+        fields.forEach(field => {
+          const element = document.getElementById(field);
+          if (element) element.value = '';
+        });
+        const photosField = document.getElementById('photos');
+        if (photosField) photosField.value = '';
+      }
+      function filterSchedules() { console.log('filterSchedules called'); }
+      function clearFilters() { console.log('clearFilters called'); }
+      function markAsRead(button) {
+        const notificationItem = button.closest('.notification-item');
+        if (notificationItem) {
+          notificationItem.classList.remove('unread');
+          button.remove();
+        }
+
+        const currentCount = parseInt(document.getElementById('notificationCount').textContent);
+        if (currentCount > 0) {
+          document.getElementById('notificationCount').textContent = currentCount - 1;
+        }
+      }
+      function saveNotificationSettings() {
+        Swal.fire({
+          icon: 'success',
+          title: 'Settings Saved',
+          text: 'Your notification preferences have been updated.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+      function editProfile() {
+        const form = document.getElementById('profileForm');
+        const buttons = document.getElementById('profileButtons');
+
+        // Make specific fields editable
+        const editableFields = ['fullName', 'email', 'phone', 'address'];
+        editableFields.forEach(fieldId => {
+          const field = document.getElementById(fieldId);
+          if (field) field.removeAttribute('readonly');
+        });
+
+        if (buttons) buttons.style.display = 'block';
+      }
+      function saveProfile() {
+        userData.name = document.getElementById('fullName').value;
+        userData.email = document.getElementById('email').value;
+        userData.phone = document.getElementById('phone').value;
+
+        // Update display names
+        document.getElementById('employeeName').textContent = userData.name;
+        document.getElementById('profileName').textContent = userData.name;
+        document.getElementById('welcomeName').textContent = userData.name.split(' ')[0];
+        document.getElementById('headerUserName').textContent = userData.name;
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Profile Updated',
+          text: 'Your profile has been updated successfully.',
+          confirmButtonColor: '#2ecc71'
+        }).then(() => {
+          cancelEdit();
+        });
+      }
+      function cancelEdit() {
+        const editableFields = ['fullName', 'email', 'phone', 'address'];
+        editableFields.forEach(fieldId => {
+          const field = document.getElementById(fieldId);
+          if (field) field.setAttribute('readonly', true);
+        });
+
+        // Restore original values
+        document.getElementById('fullName').value = userData.name;
+        document.getElementById('email').value = userData.email;
+        document.getElementById('phone').value = userData.phone;
+
+        const buttons = document.getElementById('profileButtons');
+        if (buttons) buttons.style.display = 'none';
+      }
+      function changeTheme() {
+        const theme = document.getElementById('themeMode').value;
+
+        if (theme === 'dark') {
+          document.body.style.background = 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)';
+        } else {
+          document.body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Theme Changed',
+          text: Theme has been changed to ${theme} mode.,
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+      function changePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Missing Fields',
+            text: 'Please fill in all password fields.',
+            confirmButtonColor: '#e74c3c'
+          });
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Password Mismatch',
+            text: 'New password and confirm password do not match.',
+            confirmButtonColor: '#e74c3c'
+          });
+          return;
+        }
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Password Changed',
+          text: 'Your password has been updated successfully.',
+          confirmButtonColor: '#2ecc71'
+        }).then(() => {
+          // Clear password fields
+          document.getElementById('currentPassword').value = '';
+          document.getElementById('newPassword').value = '';
+          document.getElementById('confirmPassword').value = '';
+        });
+      }
+      function saveSettings() {
+        Swal.fire({
+          icon: 'success',
+          title: 'Settings Saved',
+          text: 'All your settings have been saved successfully.',
+          confirmButtonColor: '#2ecc71'
+        });
+      }
+      function changeProfilePicture(event) {
+        const file = event.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            document.getElementById('profileImage').src = e.target.result;
+
+            Swal.fire({
+              icon: 'success',
+              title: 'Profile Picture Updated',
+              text: 'Your profile picture has been changed successfully.',
+              timer: 1500,
+              showConfirmButton: false
+            });
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+      function reportIssue() {
+        Swal.fire({
+          title: 'Report Issue',
+          input: 'textarea',
+          inputLabel: 'Describe the issue',
+          inputPlaceholder: 'Please describe the issue you encountered...',
+          showCancelButton: true,
+          confirmButtonText: 'Submit Report',
+          confirmButtonColor: '#e74c3c'
+        }).then((result) => {
+          if (result.isConfirmed && result.value) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Issue Reported',
+              text: 'Your issue has been reported successfully. We will get back to you soon.',
+              confirmButtonColor: '#2ecc71'
+            });
+          }
+        });
+      }
+
+      // Initialize application
+      document.addEventListener('DOMContentLoaded', async function() {
+        console.log('Authenticated Employee Dashboard initializing...');
+
+        // Initialize authentication manager
+        authManager = new AuthManager();
+
+        // Show dashboard by default
+        showSection('dashboard');
+
+        console.log('Dashboard loaded successfully!');
+
+        // Show welcome message if authenticated
+        if (authManager.isAuthenticated()) {
+          setTimeout(() => {
+            Swal.fire({
+              icon: 'success',
+              title: 'Welcome!',
+              text: 'Dashboard loaded successfully.',
+              timer: 2000,
+              showConfirmButton: false,
+              position: 'top-end',
+              toast: true
+            });
+          }, 1000);
+        }
+
+        // Add periodic token validation (every 5 minutes)
+        setInterval(async () => {
+          if (authManager.isAuthenticated()) {
+            try {
+              const isValid = await authManager.verifyToken();
+              if (!isValid) {
+                authManager.clearAuth();
+                authManager.showTokenInput();
+              }
+            } catch (error) {
+              console.log('Token validation failed:', error);
+            }
+          }
+        }, 300000); // 5 minutes
+      });
+
+      // Error handling for API calls
+      window.addEventListener('unhandledrejection', function(event) {
+        console.error('Unhandled promise rejection:', event.reason);
+
+        if (event.reason.message === 'Authentication required') {
+          return; // Auth manager will handle this
+        }
+
+        // Show user-friendly error message for other errors
+        Swal.fire({
+          icon: 'error',
+          title: 'Connection Error',
+          text: 'Unable to connect to the server. Please check your internet connection and try again.',
+          confirmButtonColor: '#e74c3c'
+        });
+      });
+
+      // Developer helper functions (remove in production)
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        window.debugAuth = {
+          getToken: () => authManager.token,
+          getUser: () => authManager.user,
+          isAuthenticated: () => authManager.isAuthenticated(),
+          clearAuth: () => authManager.clearAuth(),
+          showTokenInput: () => authManager.showTokenInput(),
+          testToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFTVAwMDEiLCJuYW1lIjoiSm9obiBEb2UiLCJyb2xlIjoiZW1wbG95ZWUiLCJpYXQiOjE1MTYyMzkwMjJ9.test-development-token'
+        };
+        console.log('Debug tools available: window.debugAuth');
+      }
+    </script>
+  </body>
+</html>

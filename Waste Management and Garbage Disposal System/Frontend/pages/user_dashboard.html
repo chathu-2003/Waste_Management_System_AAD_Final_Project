@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shanthi Waste Manager | Smart Waste Management</title>
+  
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #2ecc71;
+      --secondary-color: #27ae60;
+      --accent-color: #f39c12;
+      --danger-color: #e74c3c;
+      --dark-color: #2c3e50;
+      --light-color: #ecf0f1;
+      --gradient-primary: linear-gradient(135deg, #2ecc71, #27ae60);
+      --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --shadow-soft: 0 10px 30px rgba(0,0,0,0.1);
+      --shadow-hover: 0 20px 40px rgba(0,0,0,0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(45deg, #f0f2f5, #e8f5e8);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Navbar Styles */
+    .navbar-custom {
+      background: rgba(255,255,255,0.95) !important;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-soft);
+      border-bottom: 1px solid rgba(46,204,113,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--primary-color) !important;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar-brand i {
+      font-size: 2rem;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--dark-color) !important;
+      font-weight: 500;
+      margin: 0 10px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: var(--primary-color) !important;
+      transform: translateY(-2px);
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--gradient-primary);
+      transition: all 0.3s ease;
+      transform: translateX(-50%);
+    }
+
+    .navbar-nav .nav-link:hover::after {
+      width: 80%;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      background: var(--gradient-hero);
+      color: white;
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 60px;
+    }
+
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="30" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-title {
+      font-size: 4rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      font-weight: 300;
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease 0.2s both;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 40px;
+      animation: fadeInUp 1s ease 0.4s both;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Dashboard Cards */
+    .dashboard-section {
+      padding: 60px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-title h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--dark-color);
+      margin-bottom: 15px;
+    }
+
+    .section-title p {
+      font-size: 1.1rem;
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .dashboard-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: none;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .dashboard-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 25px;
+      background: var(--gradient-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .dashboard-card:hover .card-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--dark-color);
+      margin-bottom: 15px;
+    }
+
+    .card-text {
+      color: #666;
+      margin-bottom: 25px;
+      font-size: 1rem;
+    }
+
+    .btn-custom {
+      background: var(--gradient-primary);
+      border: none;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-custom::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-custom:hover::before {
+      left: 100%;
+    }
+
+    .btn-custom:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(46,204,113,0.3);
+      color: white;
+    }
+
+    /* Features Section */
+    .features-section {
+      background: white;
+      padding: 80px 0;
+    }
+
+    .feature-item {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 20px;
+      background: rgba(46,204,113,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--primary-color);
+    }
+
+    .feature-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--dark-color);
+      margin-bottom: 10px;
+    }
+
+    .feature-text {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--dark-color);
+      color: white;
+      padding: 50px 0 30px;
+      text-align: center;
+    }
+
+    .footer-content {
+      margin-bottom: 30px;
+    }
+
+    .footer-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .footer-text {
+      color: #bdc3c7;
+      margin-bottom: 20px;
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .social-link {
+      width: 40px;
+      height: 40px;
+      background: rgba(46,204,113,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-color);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .social-link:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #34495e;
+      padding-top: 20px;
+      color: #bdc3c7;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+      
+      .hero-stats {
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .dashboard-card {
+        margin-bottom: 30px;
+      }
+    }
+
+    /* Loading Animation */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-spinner"></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="#">
+        <i class="fas fa-leaf"></i>
+        Shanthi Waste Manager
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#services"><i class="fas fa-calendar-alt"></i> Services</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#features"><i class="fas fa-star"></i> Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#contact"><i class="fas fa-envelope"></i> Contact</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-danger" href="/pages/login.html"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="home">
+    <div class="container">
+      <div class="hero-content text-center">
+        <h1 class="hero-title">Welcome to  Shanthi Waste Manager</h1>
+        <p class="hero-subtitle">Smart waste management solutions for a cleaner, greener future 🌍</p>
+        
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number" data-target="1500">0</span>
+            <span class="stat-label">Happy Users</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" data-target="2500">0</span>
+            <span class="stat-label">Pickups Completed</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" data-target="95">0</span>
+            <span class="stat-label">% Satisfaction</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Section -->
+  <section class="dashboard-section" id="dashboard">
+    <div class="container">
+      <div class="section-title">
+        <h2>Your Dashboard</h2>
+        <p>Manage all your waste collection needs from one convenient location</p>
+      </div>
+      
+      <div class="row g-4">
+        <!-- Schedule Pickup -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <div class="card-icon">
+              <i class="fas fa-calendar-plus"></i>
+            </div>
+            <h5 class="card-title">Schedule Pickup</h5>
+            <p class="card-text">Request garbage collection and select your preferred time slot with just a few clicks.</p>
+            <a href="/pages/shadule.html" class="btn btn-custom" onclick="schedulePickup()">Request Pickup</a>
+          </div>
+        </div>
+
+        <!-- Track Status -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <div class="card-icon">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <h5 class="card-title">Track Status</h5>
+            <p class="card-text">Monitor your pickup progress in real-time and get instant notifications.</p>
+            <a href="/pages/track_status.html" class="btn btn-custom" onclick="trackStatus()">Track Now</a>
+          </div>
+        </div>
+
+        <!-- Report Issue -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <div class="card-icon">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h5 class="card-title">Report Issue</h5>
+            <p class="card-text">Report missed pickups, illegal dumping, or any other concerns instantly.</p>
+            <a href="/pages/report.html" class="btn btn-custom" onclick="reportIssue()">Report Issue</a>
+          </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <div class="card-icon">
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <h5 class="card-title">Payment And History</h5>
+            <p class="card-text">View your billing history and manage payment methods securely.</p>
+            <a href="/pages/payemnt.html" class="btn btn-custom" onclick="viewPayments()">View History</a>
+          </div>
+        </div>
+
+        <!-- Recycling Guide -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <div class="card-icon">
+              <i class="fas fa-recycle"></i>
+            </div>
+            <h5 class="card-title">Recycling Guide</h5>
+            <p class="card-text">Learn proper recycling techniques and reduce your environmental impact.</p>
+            <a href="/pages/recycle.html" class="btn btn-custom" onclick="viewGuide()">Learn More</a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="col-lg-4 col-md-6">
+          <div class="dashboard-card">
+            <div class="card-icon">
+              <i class="fas fa-cog"></i>
+            </div>
+            <h5 class="card-title">Account Settings</h5>
+            <p class="card-text">Manage your profile, preferences, and notification settings.</p>
+            <a href="/pages/setting.html" class="btn btn-custom" onclick="openSettings()">Manage Account</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-title">
+        <h2>Why Choose EcoWaste?</h2>
+        <p>Discover the features that make waste management effortless</p>
+      </div>
+      
+      <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <h6 class="feature-title">24/7 Service</h6>
+            <p class="feature-text">Round-the-clock customer support and emergency pickups</p>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <i class="fas fa-mobile-alt"></i>
+            </div>
+            <h6 class="feature-title">Mobile Friendly</h6>
+            <p class="feature-text">Access all features on any device, anywhere, anytime</p>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <h6 class="feature-title">Secure & Safe</h6>
+            <p class="feature-text">Your data is protected with enterprise-grade security</p>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <i class="fas fa-leaf"></i>
+            </div>
+            <h6 class="feature-title">Eco-Friendly</h6>
+            <p class="feature-text">Promoting sustainable waste management practices</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-content">
+        <h5 class="footer-brand">🌱 EcoWaste Manager</h5>
+        <p class="footer-text">Making waste management simple, efficient, and environmentally friendly.</p>
+        
+        <div class="social-links">
+          <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      
+      <div class="footer-bottom">
+        <p>&copy; 2025 EcoWaste Manager. All rights reserved. | Made with 💚 for the environment</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    // Loading Screen
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        document.getElementById('loadingScreen').style.opacity = '0';
+        setTimeout(function() {
+          document.getElementById('loadingScreen').style.display = 'none';
+        }, 500);
+      }, 1000);
+    });
+
+    // Counter Animation
+    function animateCounters() {
+      const counters = document.querySelectorAll('[data-target]');
+      counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        const count = +counter.innerText;
+        const increment = target / 100;
+        
+        if (count < target) {
+          counter.innerText = Math.ceil(count + increment);
+          setTimeout(() => animateCounters(), 50);
+        } else {
+          counter.innerText = target;
+        }
+      });
+    }
+
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          
+          // Trigger counter animation when hero section is visible
+          if (entry.target.classList.contains('hero-section')) {
+            setTimeout(animateCounters, 500);
+          }
+        }
+      });
+    });
+
+    // Observe elements for animation
+    document.querySelectorAll('.dashboard-card, .feature-item, .hero-section').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(30px)';
+      el.style.transition = 'all 0.6s ease';
+      observer.observe(el);
+    });
+
+    // Smooth scrolling for navbar links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Dashboard Functions
+    function schedulePickup() {
+      alert('🗓️ Opening Schedule Pickup form...\n\nFeatures:\n• Select pickup date & time\n• Choose waste type\n• Add special instructions\n• Confirm address details');
+    }
+
+    function trackStatus() {
+      alert('🚛 Opening Tracking Dashboard...\n\nFeatures:\n• Real-time pickup tracking\n• Driver contact information\n• Estimated arrival time\n• Pickup history');
+    }
+
+    function reportIssue() {
+      alert('⚠️ Opening Issue Report form...\n\nReport:\n• Missed pickups\n• Illegal dumping\n• Damaged bins\n• Service complaints');
+    }
+
+    function viewPayments() {
+      alert('💳 Opening Payment Dashboard...\n\nFeatures:\n• Billing history\n• Payment methods\n• Download invoices\n• Automatic payments');
+    }
+
+    function viewGuide() {
+      alert('♻️ Opening Recycling Guide...\n\nLearn about:\n• Proper sorting techniques\n• Recyclable materials\n• Composting tips\n• Environmental impact');
+    }
+
+    function openSettings() {
+      alert('⚙️ Opening Account Settings...\n\nManage:\n• Personal information\n• Notification preferences\n• Service schedule\n• Privacy settings');
+    }
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar-custom');
+      if (window.scrollY > 100) {
+        navbar.style.background = 'rgba(255,255,255,0.98)';
+        navbar.style.boxShadow = '0 15px 35px rgba(0,0,0,0.1)';
+      } else {
+        navbar.style.background = 'rgba(255,255,255,0.95)';
+        navbar.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+      }
+    });
+  </script>
+</body>
+</html>

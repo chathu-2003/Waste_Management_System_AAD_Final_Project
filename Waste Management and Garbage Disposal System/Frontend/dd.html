@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waste Management Admin - Complete Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+ <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <i class="fas fa-recycle"></i>
+    <span>WasteManager Pro</span>
+  </div>
+  <ul class="sidebar-menu">
+    <li><a href="#" onclick="showSection('dashboard')" class="active" id="nav-dashboard">
+      <i class="fas fa-chart-line"></i> <span>Dashboard</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('pickups')" id="nav-pickups">
+      <i class="fas fa-truck"></i> <span>Manage Pickups</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('task-updates')" id="nav-task-updates">
+      <i class="fas fa-tasks"></i> <span>Task Updates</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('employees')" id="nav-employees">
+      <i class="fas fa-users"></i> <span>Manage Employees</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('issues')" id="nav-issues">
+      <i class="fas fa-exclamation-triangle"></i> <span>Manage Issues</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('analytics')" id="nav-analytics">
+      <i class="fas fa-chart-pie"></i> <span>Analytics</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('notifications')" id="nav-notifications">
+      <i class="fas fa-bell"></i> <span>Notifications</span>
+    </a></li>
+    <li><a href="#" onclick="showSection('settings')" id="nav-settings">
+      <i class="fas fa-cog"></i> <span>Settings</span>
+    </a></li>
+    <li><a href="#" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+    </a></li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+  <!-- Top Header -->
+  <div class="top-header">
+    <button class="menu-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <h4 class="mb-0" id="pageTitle">Dashboard</h4>
+    <div class="header-actions">
+      <span class="badge bg-success" id="connectionStatus">Connecting...</span>
+      <div class="dropdown">
+        <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          <span id="currentUser">Admin User</span>
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="#" onclick="showSection('settings')">Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="#" onclick="logout()">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Section -->
+  <div id="dashboard" class="section active-section">
+    <div class="row g-4 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-truck fa-3x text-primary mb-3"></i>
+          <h5>Total Pickups</h5>
+          <h2 id="totalPickups" class="text-primary">0</h2>
+          <small class="text-muted">Active routes</small>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+          <h5>Task Updates</h5>
+          <h2 id="totalTaskUpdates" class="text-warning">0</h2>
+          <small class="text-muted">Recent updates</small>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+          <h5>Pending Issues</h5>
+          <h2 id="pendingIssues" class="text-danger">0</h2>
+          <small class="text-muted">Need attention</small>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-user-check fa-3x text-success mb-3"></i>
+          <h5>Active Employees</h5>
+          <h2 id="activeEmployees" class="text-success">0</h2>
+          <small class="text-muted">Currently working</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-chart-line me-2"></i>Recent Activities</h5>
+          </div>
+          <div class="card-body">
+            <div class="timeline" id="recentActivities">
+              <div class="timeline-item">
+                <strong>System initialized</strong>
+                <small class="text-muted d-block">Loading data...</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-calendar-alt me-2"></i>Quick Actions</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-3">
+              <button class="btn btn-success" onclick="addPickup()">
+                <i class="fas fa-plus me-2"></i>New Pickup
+              </button>
+              <button class="btn btn-primary" onclick="addEmployee()">
+                <i class="fas fa-user-plus me-2"></i>Add Employee
+              </button>
+              <button class="btn btn-info" onclick="showSection('task-updates')">
+                <i class="fas fa-tasks me-2"></i>View Task Updates
+              </button>
+              <button class="btn btn-warning" onclick="showSection('analytics')">
+                <i class="fas fa-chart-bar me-2"></i>View Reports
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Updates Section -->
+  <div id="task-updates" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="fas fa-tasks me-2"></i>Employee Task Updates</h3>
+      <div class="btn-group">
+        <button class="btn btn-outline-primary active" onclick="filterTaskUpdates('all')" id="filter-all">All</button>
+        <button class="btn btn-outline-warning" onclick="filterTaskUpdates('pending')" id="filter-pending">Pending</button>
+        <button class="btn btn-outline-info" onclick="filterTaskUpdates('progress')" id="filter-progress">In Progress</button>
+        <button class="btn btn-outline-success" onclick="filterTaskUpdates('completed')" id="filter-completed">Completed</button>
+        <button class="btn btn-outline-secondary" onclick="filterTaskUpdates('onhold')" id="filter-onhold">On Hold</button>
+      </div>
+    </div>
+
+    <!-- Task Update Summary Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>Pending Updates</h6>
+          <h3 class="text-warning" id="pendingUpdates">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>In Progress</h6>
+          <h3 class="text-info" id="progressUpdates">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>Completed Today</h6>
+          <h3 class="text-success" id="completedUpdates">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>On Hold</h6>
+          <h3 class="text-secondary" id="onholdUpdates">0</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Updates List -->
+    <div class="row" id="taskUpdatesContainer">
+      <!-- Task updates will be populated here -->
+    </div>
+  </div>
+
+  <!-- Manage Pickups -->
+  <div id="pickups" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="fas fa-truck me-2"></i>Manage Pickups</h3>
+      <button class="btn btn-success" onclick="addPickup()">
+        <i class="fas fa-plus me-2"></i>Add Pickup
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="pickupTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Address</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Employee</th>
+                <th>Priority</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Employees -->
+  <div id="employees" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="fas fa-users me-2"></i>Manage Employees</h3>
+      <button class="btn btn-success" onclick="addEmployee()">
+        <i class="fas fa-user-plus me-2"></i>Add Employee
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="employeeTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Assigned Pickups</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Issues -->
+  <div id="issues" class="section">
+    <h3 class="mb-4"><i class="fas fa-exclamation-triangle me-2"></i>Manage Issues</h3>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="issuesTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Address</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics -->
+  <div id="analytics" class="section">
+    <h3 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Analytics & Reports</h3>
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Pickup Types Distribution</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="pickupTypeChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Employee Performance</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="employeeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Monthly Pickup Trends</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="notifications" class="section">
+    <h3 class="mb-4"><i class="fas fa-bell me-2"></i>Notifications</h3>
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5>Recent Notifications</h5>
+          <button class="btn btn-outline-primary btn-sm" onclick="clearAllNotifications()">
+            <i class="fas fa-trash me-2"></i>Clear All
+          </button>
+        </div>
+        <div id="notificationList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Section -->
+  <div id="settings" class="section">
+    <h3 class="mb-4"><i class="fas fa-cog me-2"></i>System Settings</h3>
+    
+    <!-- General Settings -->
+    <div class="settings-card">
+      <h5><i class="fas fa-sliders-h me-2"></i>General Settings</h5>
+      <div class="row g-3 mt-2">
+        <div class="col-md-6">
+          <label class="form-label">Company Name</label>
+          <input type="text" class="form-control" id="companyName" value="WasteManager Pro">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Contact Email</label>
+          <input type="email" class="form-control" id="contactEmail" value="admin@wastemanager.com">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-control" id="phoneNumber" value="+94 11 123 4567">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Time Zone</label>
+          <select class="form-select" id="timeZone">
+            <option value="Asia/Colombo" selected>Asia/Colombo (LK)</option>
+            <option value="UTC">UTC</option>
+            <option value="Asia/Dubai">Asia/Dubai</option>
+          </select>
+        </div>
+        <div class="col-md-12">
+          <label class="form-label">Backend API URL</label>
+          <input type="url" class="form-control" id="apiBaseUrl" value="http://localhost:8080" placeholder="http://localhost:8080">
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Settings -->
+    <div class="settings-card">
+      <h5><i class="fas fa-bell me-2"></i>Notification Preferences</h5>
+      <div class="row g-3 mt-2">
+        <div class="col-md-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+            <label class="form-check-label" for="emailNotifications">
+              Email Notifications
+            </label>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="smsNotifications">
+            <label class="form-check-label" for="smsNotifications">
+              SMS Notifications
+            </label>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="pushNotifications" checked>
+            <label class="form-check-label" for="pushNotifications">
+              Push Notifications
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-success btn-lg" onclick="saveSettings()">
+        <i class="fas fa-save me-2"></i>Save All Settings
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// API Configuration
+const API_CONFIG = {
+  baseUrl: 'http://localhost:8080',
+  endpoints: {
+    auth: '/auth',
+    pickups: '/pickups',
+    employees: '/employees',
+    issues: '/issues',
+    taskUpdates: '/task-updates'
+  }
+};
+
+// Global Variables
+let authToken = localStorage.getItem('authToken') || null;
+let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+let pickups = [];
+let employees = [];
+let issues = [];
+let taskUpdates = [];
+let notifications = [];
+let currentFilter = 'all';
+
+// API Helper Functions
+class ApiClient {
+  static async request(endpoint, options = {}) {
+    const url = `${API_CONFIG.baseUrl}${endpoint}`;
+    const config = {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+      },
+      ...options
+    };
+
+    if (authToken) {
+      config.headers['Authorization'] = `Bearer ${authToken}`;
+    }
+
+    try {
+      showLoading(true);
+      const response = await fetch(url, config);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      updateConnectionStatus(true);
+      return data;
+    } catch (error) {
+      console.error('API request failed:', error);
+      updateConnectionStatus(false);
+      throw error;
+    } finally {
+      showLoading(false);
+    }
+  }
+
+  static async get(endpoint) {
+    return this.request(endpoint, { method: 'GET' });
+  }
+
+  static async post(endpoint, data) {
+    return this.request(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
+
+  static async put(endpoint, data) {
+    return this.request(endpoint, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  }
+
+  static async delete(endpoint) {
+    return this.request(endpoint, { method: 'DELETE' });
+  }
+}
+
+// Authentication Functions
+async function login(credentials) {
+  try {
+    const response = await ApiClient.post(`${API_CONFIG.endpoints.auth}/login`, credentials);
+    
+    if (response && response.data) {
+      authToken = response.data.token;
+      currentUser = response.data.user;
+      
+      localStorage.setItem('authToken', authToken);
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      
+      document.getElementById('currentUser').textContent = currentUser.name || 'Admin User';
+      showToast('Login successful!', 'success');
+      
+      await initializeData();
+      return true;
+    }
+    return false;
+  } catch (error) {
+    showToast('Login failed: ' + error.message, 'error');
+    return false;
+  }
+}
+
+async function register(userData) {
+  try {
+    const response = await ApiClient.post(`${API_CONFIG.endpoints.auth}/register`, userData);
+    
+    if (response && response.data) {
+      showToast('Registration successful! Please login.', 'success');
+      return true;
+    }
+    return false;
+  } catch (error) {
+    showToast('Registration failed: ' + error.message, 'error');
+    return false;
+  }
+}
+
+// Data Loading Functions
+async function loadEmployees() {
+  try {
+    const response = await ApiClient.get(`${API_CONFIG.endpoints.auth}/get-employee`);
+    
+    if (response && response.data) {
+      employees = Array.isArray(response.data) ? response.data : [response.data];
+      addNotification('Employee data loaded successfully');
+      renderEmployees();
+    }
+  } catch (error) {
+    console.error('Failed to load employees:', error);
+    showToast('Failed to load employees', 'error');
+    // Use fallback data
+    employees = [
+      {id: 'E001', name: "John Doe", contact: "071-1234567", email: "john@waste.lk", status: "Active"},
+      {id: 'E002', name: "Mary Silva", contact: "071-9876543", email: "mary@waste.lk", status: "Active"}
+    ];
+  }
+}
+
+async function loadPickups() {
+  try {
+    // Since pickups endpoint is not in your controller, using mock data for now
+    pickups = [
+      {id: 'P001', date: "2025-09-19", address: "Main Street, Colombo", type: "Food Waste", status: "Pending", employee: "John Doe", priority: "high"},
+      {id: 'P002', date: "2025-09-20", address: "Lake Road, Kandy", type: "Metal", status: "In Progress", employee: "Mary Silva", priority: "medium"},
+      {id: 'P003', date: "2025-09-21", address: "Park Avenue, Galle", type: "Plastic", status: "Completed", employee: "John Doe", priority: "low"},
+      {id: 'P004', date: "2025-09-22", address: "Station Road, Negombo", type: "Glass", status: "Pending", employee: "Mary Silva", priority: "high"},
+      {id: 'P005', date: "2025-09-23", address: "Beach Road, Matara", type: "Mixed", status: "Completed", employee: "John Doe", priority: "medium"}
+    ];
+    addNotification('Pickup data loaded from local storage');
+  } catch (error) {
+    console.error('Failed to load pickups:', error);
+    showToast('Failed to load pickups', 'error');
+  }
+}
+
+async function loadIssues() {
+  try {
+    issues = [
+      {date: "2025-09-18", address: "Main Street", type: "Missed Pickup", description: "Garbage not collected", status: "Pending"},
+      {date: "2025-09-17", address: "Oak Street", type: "Equipment Issue", description: "Truck breakdown", status: "Resolved"},
+      {date: "2025-09-16", address: "Pine Road", type: "Schedule Change", description: "Customer requested time change", status: "Resolved"}
+    ];
+    addNotification('Issue data loaded');
+  } catch (error) {
+    console.error('Failed to load issues:', error);
+  }
+}
+
+async function loadTaskUpdates() {
+  try {
+    taskUpdates = [
+      {
+        id: 'TU001',
+        pickupId: 'P001',
+        employeeName: 'John Doe',
+        location: 'Main Street, Colombo',
+        status: 'In Progress',
+        updateTime: new Date().toISOString(),
+        notes: 'Started pickup process, heavy items require additional assistance',
+        photos: 2,
+        priority: 'high',
+        estimatedCompletion: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+        actualCompletion: null,
+        progress: 60
+      },
+      {
+        id: 'TU002',
+        pickupId: 'P002',
+        employeeName: 'Mary Silva',
+        location: 'Lake Road, Kandy',
+        status: 'Completed',
+        updateTime: new Date().toISOString(),
+        notes: 'Pickup completed successfully, all items collected',
+        photos: 1,
+        priority: 'medium',
+        estimatedCompletion: new Date().toISOString(),
+        actualCompletion: new Date().toISOString(),
+        progress: 100
+      }
+    ];
+    addNotification('Task updates loaded');
+  } catch (error) {
+    console.error('Failed to load task updates:', error);
+  }
+}
+
+// Employee CRUD Operations
+async function saveEmployee(employeeData) {
+  try {
+    const response = await ApiClient.post(`${API_CONFIG.endpoints.auth}/register`, employeeData);
+    
+    if (response && response.data) {
+      addNotification(`Employee ${employeeData.name} added successfully`);
+      await loadEmployees();
+      return true;
+    }
+    return false;
+  } catch (error) {
+    showToast('Failed to save employee: ' + error.message, 'error');
+    return false;
+  }
+}
+
+async function updateEmployee(id, employeeData) {
+  try {
+    const response = await ApiClient.post(`${API_CONFIG.endpoints.auth}/update-employee?id=${id}`, employeeData);
+    
+    if (response) {
+      addNotification(`Employee updated successfully`);
+      await loadEmployees();
+      return true;
+    }
+    return false;
+  } catch (error) {
+    showToast('Failed to update employee: ' + error.message, 'error');
+    return false;
+  }
+}
+
+async function deleteEmployeeById(id) {
+  try {
+    const response = await ApiClient.post(`${API_CONFIG.endpoints.auth}/delete-employee?id=${id}`);
+    
+    if (response) {
+      addNotification(`Employee deleted successfully`);
+      await loadEmployees();
+      return true;
+    }
+    return false;
+  } catch (error) {
+    showToast('Failed to delete employee: ' + error.message, 'error');
+    return false;
+  }
+}
+
+// UI Helper Functions
+function showLoading(show) {
+  const existingSpinner = document.querySelector('.loading-spinner');
+  if (show && !existingSpinner) {
+    const spinner = document.createElement('div');
+    spinner.className = 'loading-spinner';
+    document.querySelector('.top-header').appendChild(spinner);
+  } else if (!show && existingSpinner) {
+    existingSpinner.remove();
+  }
+}
+
+function updateConnectionStatus(connected) {
+  const statusElement = document.getElementById('connectionStatus');
+  if (connected) {
+    statusElement.textContent = 'Online';
+    statusElement.className = 'badge bg-success';
+  } else {
+    statusElement.textContent = 'Offline';
+    statusElement.className = 'badge bg-danger';
+  }
+}
+
+function showToast(message, type = 'info') {
+  const toastContainer = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast align-items-center text-white bg-${type === 'error' ? 'danger' : type === 'success' ? 'success' : 'info'} border-0`;
+  toast.setAttribute('role', 'alert');
+  
+  toast.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body">
+        <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+        ${message}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  `;
+  
+  toastContainer.appendChild(toast);
+  const bsToast = new bootstrap.Toast(toast);
+  bsToast.show();
+  
+  setTimeout(() => {
+    toast.remove();
+  }, 5000);
+}
+
+function addNotification(message) {
+  notifications.unshift({
+    message: message,
+    timestamp: new Date(),
+    id: Date.now()
+  });
+  
+  if (notifications.length > 50) {
+    notifications = notifications.slice(0, 50);
+  }
+}
+
+// Navigation Functions
+function showSection(sectionId) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+  // Show selected section
+  document.getElementById(sectionId).classList.add('active-section');
+  
+  // Update navigation
+  document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+  document.getElementById('nav-' + sectionId).classList.add('active');
+  
+  // Update page title
+  const titles = {
+    dashboard: 'Dashboard',
+    pickups: 'Manage Pickups',
+    'task-updates': 'Task Updates',
+    employees: 'Manage Employees', 
+    issues: 'Manage Issues',
+    analytics: 'Analytics & Reports',
+    notifications: 'Notifications',
+    settings: 'System Settings'
+  };
+  document.getElementById('pageTitle').textContent = titles[sectionId] || 'Dashboard';
+  
+  // Render specific content based on section
+  if (sectionId === 'pickups') {
+    renderPickups();
+  } else if (sectionId === 'employees') {
+    renderEmployees();
+  } else if (sectionId === 'issues') {
+    renderIssues();
+  } else if (sectionId === 'task-updates') {
+    renderTaskUpdates();
+  } else if (sectionId === 'notifications') {
+    renderNotifications();
+  } else if (sectionId === 'analytics') {
+    setTimeout(renderCharts, 100);
+  } else if (sectionId === 'dashboard') {
+    renderRecentActivities();
+  }
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('mainContent');
+  
+  if (window.innerWidth <= 768) {
+    sidebar.classList.toggle('show');
+  } else {
+    sidebar.classList.toggle('collapsed');
+    mainContent.classList.toggle('expanded');
+  }
+}
+
+// Task Updates Functions
+function renderTaskUpdates() {
+  const container = document.getElementById('taskUpdatesContainer');
+  container.innerHTML = '';
+  
+  // Filter task updates based on current filter
+  let filteredUpdates = taskUpdates;
+  if (currentFilter !== 'all') {
+    const filterMap = {
+      'pending': 'Pending',
+      'progress': 'In Progress',
+      'completed': 'Completed',
+      'onhold': 'On Hold'
+    };
+    filteredUpdates = taskUpdates.filter(update => 
+      update.status === filterMap[currentFilter]
+    );
+  }
+  
+  if (filteredUpdates.length === 0) {
+    container.innerHTML = '<div class="col-12"><div class="alert alert-info">No task updates found for the selected filter.</div></div>';
+    return;
+  }
+  
+  filteredUpdates.forEach(update => {
+    const col = document.createElement('div');
+    col.className = 'col-lg-6 col-xl-4';
+    
+    const statusClass = update.status.toLowerCase().replace(' ', '');
+    const priorityClass = `priority-${update.priority}`;
+    
+    col.innerHTML = `
+      <div class="task-update-card ${priorityClass}">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h6 class="mb-1"><i class="fas fa-user me-2"></i>${update.employeeName}</h6>
+            <p class="task-meta mb-0">${update.pickupId} • ${update.location}</p>
+          </div>
+          <span class="badge status-${statusClass}">${update.status}</span>
+        </div>
+        
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small">Progress</span>
+            <span class="small">${update.progress}%</span>
+          </div>
+          <div class="task-progress">
+            <div class="task-progress-bar" style="width: ${update.progress}%"></div>
+          </div>
+        </div>
+        
+        <p class="mb-2"><i class="fas fa-sticky-note me-2"></i>${update.notes}</p>
+        
+        <div class="d-flex justify-content-between align-items-center task-meta">
+          <div>
+            <i class="fas fa-clock me-1"></i>
+            <span>${new Date(update.updateTime).toLocaleString()}</span>
+          </div>
+          ${update.photos > 0 ? `<span class="photo-badge"><i class="fas fa-camera me-1"></i>${update.photos} photos</span>` : ''}
+        </div>
+        
+        <div class="mt-3">
+          <button class="btn btn-sm btn-primary me-2" onclick="viewTaskUpdateDetails('${update.id}')">
+            <i class="fas fa-eye me-1"></i>View Details
+          </button>
+          <button class="btn btn-sm btn-warning" onclick="updateTaskStatus('${update.id}')">
+            <i class="fas fa-edit me-1"></i>Update Status
+          </button>
+        </div>
+      </div>
+    `;
+    
+    container.appendChild(col);
+  });
+  
+  // Update summary stats
+  updateTaskUpdateStats();
+}
+
+function filterTaskUpdates(filter) {
+  currentFilter = filter;
+  
+  // Update active button
+  document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(`filter-${filter}`).classList.add('active');
+  
+  renderTaskUpdates();
+}
+
+function updateTaskUpdateStats() {
+  const pending = taskUpdates.filter(u => u.status === 'Pending').length;
+  const progress = taskUpdates.filter(u => u.status === 'In Progress').length;
+  const completed = taskUpdates.filter(u => u.status === 'Completed').length;
+  const onhold = taskUpdates.filter(u => u.status === 'On Hold').length;
+  
+  document.getElementById('pendingUpdates').textContent = pending;
+  document.getElementById('progressUpdates').textContent = progress;
+  document.getElementById('completedUpdates').textContent = completed;
+  document.getElementById('onholdUpdates').textContent = onhold;
+}
+
+function viewTaskUpdateDetails(updateId) {
+  const update = taskUpdates.find(u => u.id === updateId);
+  if (!update) return;
+  
+  Swal.fire({
+    title: `Task Update Details - ${update.id}`,
+    html: `
+      <div class="text-start">
+        <p><strong>Pickup ID:</strong> ${update.pickupId}</p>
+        <p><strong>Employee:</strong> ${update.employeeName}</p>
+        <p><strong>Location:</strong> ${update.location}</p>
+        <p><strong>Status:</strong> <span class="badge status-${update.status.toLowerCase().replace(' ', '')}">${update.status}</span></p>
+        <p><strong>Priority:</strong> <span class="badge bg-${update.priority === 'high' ? 'danger' : update.priority === 'medium' ? 'warning' : 'success'}">${update.priority}</span></p>
+        <p><strong>Progress:</strong> ${update.progress}%</p>
+        <p><strong>Last Update:</strong> ${new Date(update.updateTime).toLocaleString()}</p>
+        <p><strong>Notes:</strong> ${update.notes}</p>
+        <p><strong>Photos:</strong> ${update.photos} attached</p>
+        ${update.estimatedCompletion ? `<p><strong>Estimated Completion:</strong> ${new Date(update.estimatedCompletion).toLocaleString()}</p>` : ''}
+        ${update.actualCompletion ? `<p><strong>Actual Completion:</strong> ${new Date(update.actualCompletion).toLocaleString()}</p>` : ''}
+      </div>
+    `,
+    icon: 'info',
+    confirmButtonText: 'Close',
+    confirmButtonColor: '#3498db'
+  });
+}
+
+function updateTaskStatus(updateId) {
+  const update = taskUpdates.find(u => u.id === updateId);
+  if (!update) return;
+  
+  Swal.fire({
+    title: `Update Task Status - ${update.id}`,
+    html: `
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        <select id="swalStatus" class="swal2-select">
+          <option value="Pending" ${update.status === 'Pending' ? 'selected' : ''}>Pending</option>
+          <option value="In Progress" ${update.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+          <option value="Completed" ${update.status === 'Completed' ? 'selected' : ''}>Completed</option>
+          <option value="On Hold" ${update.status === 'On Hold' ? 'selected' : ''}>On Hold</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Progress (%)</label>
+        <input type="range" id="swalProgress" class="form-range" min="0" max="100" value="${update.progress}" oninput="document.getElementById('progressValue').textContent = this.value">
+        <div class="text-center"><span id="progressValue">${update.progress}</span>%</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea id="swalNotes" class="swal2-textarea" rows="3">${update.notes}</textarea>
+      </div>
+    `,
+    confirmButtonText: 'Update Task',
+    showCancelButton: true,
+    preConfirm: () => {
+      const status = document.getElementById('swalStatus').value;
+      const progress = document.getElementById('swalProgress').value;
+      const notes = document.getElementById('swalNotes').value;
+      
+      // Update the task
+      update.status = status;
+      update.progress = parseInt(progress);
+      update.notes = notes;
+      update.updateTime = new Date().toISOString();
+      
+      if (status === 'Completed') {
+        update.actualCompletion = new Date().toISOString();
+        update.progress = 100;
+      }
+      
+      addNotification(`Task ${update.id} updated: ${status} (${progress}%)`);
+      renderTaskUpdates();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Task status updated successfully', 'success');
+    }
+  });
+}
+
+// Rendering Functions
+function renderPickups() {
+  const tbody = document.querySelector("#pickupTable tbody");
+  tbody.innerHTML = "";
+  
+  pickups.forEach((pickup, i) => {
+    const tr = document.createElement("tr");
+    const statusClass = `status-${pickup.status.toLowerCase().replace(' ', '')}`;
+    const priorityColor = pickup.priority === 'high' ? 'danger' : pickup.priority === 'medium' ? 'warning' : 'success';
+    
+    tr.innerHTML = `
+      <td><strong>${pickup.id}</strong></td>
+      <td>${pickup.date}</td>
+      <td><i class="fas fa-map-marker-alt me-2"></i>${pickup.address}</td>
+      <td><span class="badge bg-info">${pickup.type}</span></td>
+      <td><span class="badge ${statusClass}">${pickup.status}</span></td>
+      <td>${pickup.employee || '<span class="text-muted">Unassigned</span>'}</td>
+      <td><span class="badge bg-${priorityColor}">${pickup.priority}</span></td>
+      <td>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-primary" onclick="editPickup(${i})" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-danger" onclick="deletePickup(${i})" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+          <button class="btn btn-warning" onclick="assignEmployee(${i})" title="Assign">
+            <i class="fas fa-user-plus"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  updateDashboardStats();
+}
+
+function renderEmployees() {
+  const tbody = document.querySelector("#employeeTable tbody");
+  tbody.innerHTML = "";
+  
+  employees.forEach((employee, i) => {
+    const assignedCount = pickups.filter(p => p.employee === employee.name).length;
+    const tr = document.createElement("tr");
+    const statusClass = employee.status === 'Active' ? 'bg-success' : 'bg-secondary';
+    
+    tr.innerHTML = `
+      <td><strong>${employee.id}</strong></td>
+      <td><i class="fas fa-user me-2"></i>${employee.name}</td>
+      <td><i class="fas fa-phone me-2"></i>${employee.contact}</td>
+      <td><i class="fas fa-envelope me-2"></i>${employee.email}</td>
+      <td><span class="badge ${statusClass}">${employee.status}</span></td>
+      <td><span class="badge bg-primary">${assignedCount}</span></td>
+      <td>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-primary" onclick="editEmployee(${i})" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-danger" onclick="deleteEmployee(${i})" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  updateDashboardStats();
+}
+
+function renderIssues() {
+  const tbody = document.querySelector("#issuesTable tbody");
+  tbody.innerHTML = "";
+  
+  issues.forEach((issue, i) => {
+    const tr = document.createElement("tr");
+    const statusClass = `status-${issue.status.toLowerCase().replace(' ', '')}`;
+    
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${issue.date}</td>
+      <td><i class="fas fa-map-marker-alt me-2"></i>${issue.address}</td>
+      <td><span class="badge bg-warning">${issue.type}</span></td>
+      <td>${issue.description}</td>
+      <td><span class="badge ${statusClass}">${issue.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="updateIssue(${i})" title="Update Status">
+          <i class="fas fa-edit me-1"></i>Update
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  updateDashboardStats();
+}
+
+function renderNotifications() {
+  const container = document.getElementById("notificationList");
+  container.innerHTML = "";
+  
+  if (notifications.length === 0) {
+    container.innerHTML = '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>No new notifications</div>';
+    return;
+  }
+  
+  notifications.slice(0, 10).forEach((notification, i) => {
+    const div = document.createElement("div");
+    div.className = "alert alert-secondary d-flex justify-content-between align-items-center";
+    div.innerHTML = `
+      <div>
+        <i class="fas fa-bell me-2"></i>${notification.message || notification}
+        <small class="text-muted d-block">${notification.timestamp ? new Date(notification.timestamp).toLocaleString() : 'Just now'}</small>
+      </div>
+      <button class="btn btn-sm btn-outline-danger" onclick="removeNotification(${i})" title="Remove">
+        <i class="fas fa-times"></i>
+      </button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderRecentActivities() {
+  const container = document.getElementById("recentActivities");
+  if (!container) return;
+  
+  container.innerHTML = "";
+  const activities = notifications.slice(0, 5);
+  
+  if (activities.length === 0) {
+    container.innerHTML = `
+      <div class="timeline-item">
+        <strong>Welcome to WasteManager Pro</strong>
+        <small class="text-muted d-block">System ready</small>
+      </div>
+    `;
+    return;
+  }
+  
+  activities.forEach((activity) => {
+    const div = document.createElement("div");
+    div.className = "timeline-item";
+    div.innerHTML = `
+      <div>
+        <strong>${activity.message || activity}</strong>
+        <small class="text-muted d-block">${activity.timestamp ? new Date(activity.timestamp).toLocaleString() : 'Just now'}</small>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateDashboardStats() {
+  document.getElementById('totalPickups').textContent = pickups.length;
+  document.getElementById('totalTaskUpdates').textContent = taskUpdates.length;
+  document.getElementById('pendingIssues').textContent = issues.filter(i => i.status === 'Pending').length;
+  document.getElementById('activeEmployees').textContent = employees.filter(e => e.status === 'Active').length;
+}
+
+// CRUD Functions for Pickups
+function addPickup() {
+  Swal.fire({
+    title: 'Add New Pickup',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input type="date" id="swalDate" class="swal2-input" placeholder="Date">
+        </div>
+        <div class="col-12">
+          <input type="text" id="swalAddress" class="swal2-input" placeholder="Address">
+        </div>
+        <div class="col-12">
+          <select id="swalType" class="swal2-select">
+            <option value="">Select Waste Type</option>
+            <option value="Food Waste">Food Waste</option>
+            <option value="Plastic">Plastic</option>
+              <option value="Metal">Metal</option>
+            <option value="Glass">Glass</option>
+            <option value="Paper">Paper</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <select id="swalPriority" class="swal2-select">
+            <option value="">Select Priority</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Add Pickup',
+    showCancelButton: true,
+    preConfirm: () => {
+      const date = document.getElementById('swalDate').value;
+      const address = document.getElementById('swalAddress').value;
+      const type = document.getElementById('swalType').value;
+      const priority = document.getElementById('swalPriority').value;
+      
+      if (date && address && type && priority) {
+        const newId = 'P' + String(pickups.length + 1).padStart(3, '0');
+        pickups.push({
+          id: newId,
+          date: date,
+          address: address,
+          type: type,
+          status: "Pending",
+          employee: "",
+          priority: priority
+        });
+        notifications.unshift(`New pickup ${newId} scheduled at ${address} for ${date}`);
+        renderPickups();
+        renderNotifications();
+        renderRecentActivities();
+        
+        Swal.fire('Success!', 'Pickup added successfully', 'success');
+      } else {
+        Swal.showValidationMessage("All fields are required");
+      }
+    }
+  });
+}
+
+function editPickup(index) {
+  const pickup = pickups[index];
+  
+  Swal.fire({
+    title: 'Edit Pickup',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input type="date" id="swalDate" class="swal2-input" value="${pickup.date}">
+        </div>
+        <div class="col-12">
+          <input type="text" id="swalAddress" class="swal2-input" value="${pickup.address}">
+        </div>
+        <div class="col-12">
+          <select id="swalType" class="swal2-select">
+            <option value="Food Waste" ${pickup.type === 'Food Waste' ? 'selected' : ''}>Food Waste</option>
+            <option value="Plastic" ${pickup.type === 'Plastic' ? 'selected' : ''}>Plastic</option>
+            <option value="Metal" ${pickup.type === 'Metal' ? 'selected' : ''}>Metal</option>
+            <option value="Glass" ${pickup.type === 'Glass' ? 'selected' : ''}>Glass</option>
+            <option value="Paper" ${pickup.type === 'Paper' ? 'selected' : ''}>Paper</option>
+            <option value="Mixed" ${pickup.type === 'Mixed' ? 'selected' : ''}>Mixed</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <select id="swalStatus" class="swal2-select">
+            <option value="Pending" ${pickup.status === 'Pending' ? 'selected' : ''}>Pending</option>
+            <option value="In Progress" ${pickup.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+            <option value="Completed" ${pickup.status === 'Completed' ? 'selected' : ''}>Completed</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <select id="swalPriority" class="swal2-select">
+            <option value="low" ${pickup.priority === 'low' ? 'selected' : ''}>Low</option>
+            <option value="medium" ${pickup.priority === 'medium' ? 'selected' : ''}>Medium</option>
+            <option value="high" ${pickup.priority === 'high' ? 'selected' : ''}>High</option>
+          </select>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Save Changes',
+    showCancelButton: true,
+    preConfirm: () => {
+      pickups[index].date = document.getElementById('swalDate').value;
+      pickups[index].address = document.getElementById('swalAddress').value;
+      pickups[index].type = document.getElementById('swalType').value;
+      pickups[index].status = document.getElementById('swalStatus').value;
+      pickups[index].priority = document.getElementById('swalPriority').value;
+      
+      notifications.unshift(`Pickup ${pickups[index].id} at ${pickups[index].address} updated`);
+      renderPickups();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Pickup updated successfully', 'success');
+    }
+  });
+}
+
+function deletePickup(index) {
+  Swal.fire({
+    title: 'Delete Pickup?',
+    text: `Are you sure you want to delete pickup ${pickups[index].id} at ${pickups[index].address}?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    confirmButtonText: 'Yes, delete it!'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const deletedPickup = pickups.splice(index, 1)[0];
+      notifications.unshift(`Pickup ${deletedPickup.id} at ${deletedPickup.address} deleted`);
+      renderPickups();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Deleted!', 'Pickup has been deleted.', 'success');
+    }
+  });
+}
+
+function assignEmployee(index) {
+  const activeEmployees = employees.filter(e => e.status === 'Active');
+  
+  if (activeEmployees.length === 0) {
+    Swal.fire('No Active Employees', 'Please add active employees first', 'warning');
+    return;
+  }
+  
+  let options = activeEmployees.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+  
+  Swal.fire({
+    title: 'Assign Employee',
+    html: `<select id="swalEmp" class="swal2-select"><option value="">Select Employee</option>${options}</select>`,
+    confirmButtonText: 'Assign',
+    showCancelButton: true,
+    preConfirm: () => {
+      const employeeName = document.getElementById('swalEmp').value;
+      if (employeeName) {
+        pickups[index].employee = employeeName;
+        notifications.unshift(`Employee ${employeeName} assigned to pickup ${pickups[index].id} at ${pickups[index].address}`);
+        renderPickups();
+        renderNotifications();
+        renderRecentActivities();
+        
+        Swal.fire('Success!', 'Employee assigned successfully', 'success');
+      } else {
+        Swal.showValidationMessage("Please select an employee");
+      }
+    }
+  });
+}
+
+// CRUD Functions for Employees
+function addEmployee() {
+  Swal.fire({
+    title: 'Add New Employee',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input id="swalName" class="swal2-input" placeholder="Full Name">
+        </div>
+        <div class="col-12">
+          <input id="swalContact" class="swal2-input" placeholder="Contact Number">
+        </div>
+        <div class="col-12">
+          <input id="swalEmail" class="swal2-input" type="email" placeholder="Email Address">
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Add Employee',
+    showCancelButton: true,
+    preConfirm: () => {
+      const name = document.getElementById('swalName').value;
+      const contact = document.getElementById('swalContact').value;
+      const email = document.getElementById('swalEmail').value;
+      
+      if (name && contact && email) {
+        const newId = 'E' + String(employees.length + 1).padStart(3, '0');
+        employees.push({
+          id: newId,
+          name: name,
+          contact: contact,
+          email: email,
+          status: "Active"
+        });
+        notifications.unshift(`New employee ${name} (${newId}) added to the system`);
+        renderEmployees();
+        renderNotifications();
+        renderRecentActivities();
+        
+        Swal.fire('Success!', 'Employee added successfully', 'success');
+      } else {
+        Swal.showValidationMessage("All fields are required");
+      }
+    }
+  });
+}
+
+function editEmployee(index) {
+  const employee = employees[index];
+  
+  Swal.fire({
+    title: 'Edit Employee',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input id="swalName" class="swal2-input" value="${employee.name}">
+        </div>
+        <div class="col-12">
+          <input id="swalContact" class="swal2-input" value="${employee.contact}">
+        </div>
+        <div class="col-12">
+          <input id="swalEmail" class="swal2-input" type="email" value="${employee.email}">
+        </div>
+        <div class="col-12">
+          <select id="swalStatus" class="swal2-select">
+            <option value="Active" ${employee.status === 'Active' ? 'selected' : ''}>Active</option>
+            <option value="Inactive" ${employee.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+          </select>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Save Changes',
+    showCancelButton: true,
+    preConfirm: () => {
+      employees[index].name = document.getElementById('swalName').value;
+      employees[index].contact = document.getElementById('swalContact').value;
+      employees[index].email = document.getElementById('swalEmail').value;
+      employees[index].status = document.getElementById('swalStatus').value;
+      
+      notifications.unshift(`Employee ${employees[index].name} (${employees[index].id}) details updated`);
+      renderEmployees();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Employee updated successfully', 'success');
+    }
+  });
+}
+
+function deleteEmployee(index) {
+  const employee = employees[index];
+  const assignedPickups = pickups.filter(p => p.employee === employee.name).length;
+  
+  if (assignedPickups > 0) {
+    Swal.fire({
+      title: 'Cannot Delete Employee',
+      text: `${employee.name} has ${assignedPickups} assigned pickup(s). Please reassign them first.`,
+      icon: 'warning'
+    });
+    return;
+  }
+  
+  Swal.fire({
+    title: 'Delete Employee?',
+    text: `Are you sure you want to delete ${employee.name}?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    confirmButtonText: 'Yes, delete!'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const deletedEmployee = employees.splice(index, 1)[0];
+      notifications.unshift(`Employee ${deletedEmployee.name} (${deletedEmployee.id}) removed from system`);
+      renderEmployees();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Deleted!', 'Employee has been deleted.', 'success');
+    }
+  });
+}
+
+// Issue Management
+function updateIssue(index) {
+  Swal.fire({
+    title: 'Update Issue Status',
+    input: 'select',
+    inputOptions: {
+      'Pending': 'Pending',
+      'In Progress': 'In Progress',
+      'Resolved': 'Resolved'
+    },
+    inputValue: issues[index].status,
+    showCancelButton: true,
+    confirmButtonText: 'Update Status',
+    preConfirm: (status) => {
+      issues[index].status = status;
+      notifications.unshift(`Issue at ${issues[index].address} marked as ${status}`);
+      renderIssues();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Issue status updated', 'success');
+    }
+  });
+}
+
+// Notification Management
+function removeNotification(index) {
+  notifications.splice(index, 1);
+  renderNotifications();
+  renderRecentActivities();
+}
+
+function clearAllNotifications() {
+  Swal.fire({
+    title: 'Clear All Notifications?',
+    text: 'This action cannot be undone',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, clear all!'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      notifications = [];
+      renderNotifications();
+      renderRecentActivities();
+      Swal.fire('Cleared!', 'All notifications have been cleared.', 'success');
+    }
+  });
+}
+
+// Charts
+let pickupTypeChart, employeeChart, monthlyChart;
+
+function renderCharts() {
+  // Pickup Types Chart
+  let typeCounts = {};
+  pickups.forEach(p => {
+    typeCounts[p.type] = (typeCounts[p.type] || 0) + 1;
+  });
+  
+  // Employee Performance Chart
+  let empCounts = {};
+  pickups.forEach(p => {
+    if (p.employee) {
+      empCounts[p.employee] = (empCounts[p.employee] || 0) + 1;
+    }
+  });
+  
+  // Monthly data (mock data for demonstration)
+  const monthlyData = [12, 19, 15, 25, 22, 30, 28, 35, 32, 40, 38, 45];
+  const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  
+  // Destroy existing charts
+  if (pickupTypeChart) pickupTypeChart.destroy();
+  if (employeeChart) employeeChart.destroy();
+  if (monthlyChart) monthlyChart.destroy();
+  
+  // Pickup Type Chart
+  const typeCtx = document.getElementById('pickupTypeChart');
+  if (typeCtx) {
+    pickupTypeChart = new Chart(typeCtx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(typeCounts),
+        datasets: [{
+          data: Object.values(typeCounts),
+          backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: 'white' }
+          }
+        }
+      }
+    });
+  }
+  
+  // Employee Chart
+  const empCtx = document.getElementById('employeeChart');
+  if (empCtx) {
+    employeeChart = new Chart(empCtx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(empCounts),
+        datasets: [{
+          label: 'Assigned Pickups',
+          data: Object.values(empCounts),
+          backgroundColor: '#36A2EB'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: 'white' } }
+        },
+        scales: {
+          x: { ticks: { color: 'white' } },
+          y: { ticks: { color: 'white' } }
+        }
+      }
+    });
+  }
+  
+  // Monthly Chart
+  const monthCtx = document.getElementById('monthlyChart');
+  if (monthCtx) {
+    monthlyChart = new Chart(monthCtx, {
+      type: 'line',
+      data: {
+        labels: monthLabels,
+        datasets: [{
+          label: 'Monthly Pickups',
+          data: monthlyData,
+          borderColor: '#4BC0C0',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: 'white' } }
+        },
+        scales: {
+          x: { ticks: { color: 'white' } },
+          y: { ticks: { color: 'white' } }
+        }
+      }
+    });
+  }
+}
+
+// Settings Functions
+function saveSettings() {
+  const settings = {
+    companyName: document.getElementById('companyName').value,
+    contactEmail: document.getElementById('contactEmail').value,
+    phoneNumber: document.getElementById('phoneNumber').value,
+    timeZone: document.getElementById('timeZone').value,
+    emailNotifications: document.getElementById('emailNotifications').checked,
+    smsNotifications: document.getElementById('smsNotifications').checked,
+    pushNotifications: document.getElementById('pushNotifications').checked
+  };
+  
+  notifications.unshift('System settings have been updated');
+  renderNotifications();
+  renderRecentActivities();
+  
+  Swal.fire('Success!', 'Settings saved successfully', 'success');
+}
+
+function logout() {
+  Swal.fire({
+    title: 'Logout?',
+    text: 'Are you sure you want to logout?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, logout'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire('Logged Out!', 'You have been logged out successfully', 'success').then(() => {
+        window.location.reload();
+      });
+    }
+  });
+}
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+  renderPickups();
+  renderEmployees();
+  renderIssues();
+  renderTaskUpdates();
+  renderNotifications();
+  renderRecentActivities();
+  updateDashboardStats();
+  updateTaskUpdateStats();
+  
+  // Handle responsive sidebar
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+      document.getElementById('sidebar').classList.remove('show');
+    }
+  });
+  
+  // Auto-refresh data every 30 seconds
+  setInterval(() => {
+    renderRecentActivities();
+    updateDashboardStats();
+    updateTaskUpdateStats();
+  }, 30000);
+});
+
+// Close sidebar when clicking outside on mobile
+document.addEventListener('click', function(event) {
+  const sidebar = document.getElementById('sidebar');
+  const menuToggle = document.querySelector('.menu-toggle');
+  
+  if (window.innerWidth <= 768) {
+    if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+      sidebar.classList.remove('show');
+    }
+  }
+});
+</script>
+ 
+</body>
+</html>

@@ -1,0 +1,56 @@
+/* Body background & font */
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #e0f7f2; /* Light greenish background */
+    min-height: 100vh;
+}
+
+/* Card */
+.card {
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Logo & Heading */
+.d-flex.align-items-center span.h1 {
+    color: #00A676;
+}
+
+/* Headings */
+h5 {
+    color: #004d40;
+}
+
+/* Form Inputs */
+.form-control:focus {
+    border-color: #00A676;
+    box-shadow: 0 0 8px rgba(0, 166, 118, 0.4);
+}
+
+/* Buttons */
+.btn-success {
+    background-color: #00A676;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-success:hover {
+    background-color: #008F5E;
+}
+
+/* Links */
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile adjustments */
+@media (max-width: 991px) {
+    .card .col-md-6 {
+        border-radius: 1rem 1rem 0 0;
+    }
+}

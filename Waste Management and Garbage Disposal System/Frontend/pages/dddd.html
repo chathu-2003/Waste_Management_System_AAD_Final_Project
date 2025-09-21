@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waste Management Admin - Complete Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  height: 100%; 
+  margin: 0; 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+  overflow-x: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+/* Enhanced Sidebar Navigation */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 300px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(20, 20, 20, 0.9) 100%);
+  backdrop-filter: blur(20px);
+  z-index: 1000;
+  padding: 1rem 0;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border-right: 2px solid rgba(76, 175, 80, 0.3);
+  box-shadow: 5px 0 30px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar.collapsed {
+  transform: translateX(-100%);
+}
+
+.sidebar-brand {
+  padding: 1.5rem 2rem;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #4CAF50;
+  border-bottom: 2px solid rgba(76, 175, 80, 0.2);
+  margin-bottom: 1.5rem;
+  text-shadow: 0 2px 10px rgba(76, 175, 80, 0.5);
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-menu li {
+  margin: 0.5rem 0;
+}
+
+.sidebar-menu a {
+  display: flex;
+  align-items: center;
+  padding: 1.2rem 2rem;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border-left: 4px solid transparent;
+  border-radius: 0 25px 25px 0;
+  margin-right: 1rem;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+}
+
+.sidebar-menu a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(45deg, rgba(76, 175, 80, 0.2), rgba(76, 175, 80, 0.1));
+  transition: width 0.3s ease;
+  z-index: -1;
+}
+
+.sidebar-menu a:hover::before,
+.sidebar-menu a.active::before {
+  width: 100%;
+}
+
+.sidebar-menu a:hover,
+.sidebar-menu a.active {
+  background: rgba(76, 175, 80, 0.15);
+  border-left-color: #4CAF50;
+  color: #4CAF50;
+  transform: translateX(5px);
+  box-shadow: 0 5px 15px rgba(76, 175, 80, 0.2);
+}
+
+.sidebar-menu i {
+  margin-right: 1rem;
+  width: 24px;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+/* Enhanced Main Content */
+.main-content {
+  margin-left: 300px;
+  min-height: 100vh;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.main-content.expanded {
+  margin-left: 0;
+}
+
+/* Enhanced Top Header */
+.top-header {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(30, 30, 30, 0.8) 100%);
+  backdrop-filter: blur(20px);
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: between;
+  align-items: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+}
+
+.menu-toggle {
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: none;
+  padding: 0.7rem;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.menu-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+.header-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Enhanced Content Sections */
+.section {
+  display: none;
+  padding: 2.5rem;
+  min-height: calc(100vh - 90px);
+}
+
+.section.active-section {
+  display: block;
+}
+
+/* Enhanced Cards */
+.stat-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  backdrop-filter: blur(15px);
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(45deg, #4CAF50, #2196F3, #FF9800, #E91E63);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  border-color: rgba(76, 175, 80, 0.5);
+}
+
+.stat-card:hover::before {
+  opacity: 1;
+}
+
+.card {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(30, 30, 30, 0.6) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  border-color: rgba(76, 175, 80, 0.3);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+}
+
+/* Enhanced Tables */
+.table-dark {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(30, 30, 30, 0.7) 100%);
+  border-radius: 20px;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.table-responsive {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.table thead th {
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  color: white;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1.2rem 1rem;
+  border: none;
+}
+
+.table tbody tr {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.table tbody tr:hover {
+  background: linear-gradient(45deg, rgba(76, 175, 80, 0.1), rgba(33, 150, 243, 0.1));
+  transform: scale(1.01);
+}
+
+/* Enhanced Buttons */
+.btn {
+  border-radius: 25px;
+  padding: 0.7rem 2rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.3s ease;
+}
+
+.btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.btn-success {
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  border-color: #4CAF50;
+}
+
+.btn-primary {
+  background: linear-gradient(45deg, #2196F3, #1976D2);
+  border-color: #2196F3;
+}
+
+.btn-warning {
+  background: linear-gradient(45deg, #FF9800, #F57C00);
+  border-color: #FF9800;
+}
+
+.btn-danger {
+  background: linear-gradient(45deg, #F44336, #D32F2F);
+  border-color: #F44336;
+}
+
+.btn-info {
+  background: linear-gradient(45deg, #00BCD4, #0097A7);
+  border-color: #00BCD4;
+}
+
+/* Enhanced Badge styling */
+.status-badge {
+  padding: 0.5rem 1rem;
+  border-radius: 25px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.status-pending { 
+  background: linear-gradient(45deg, #FF9800, #F57C00);
+  color: white;
+}
+.status-progress { 
+  background: linear-gradient(45deg, #2196F3, #1976D2);
+  color: white;
+}
+.status-completed { 
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  color: white;
+}
+.status-resolved { 
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  color: white;
+}
+.status-overdue { 
+  background: linear-gradient(45deg, #F44336, #D32F2F);
+  color: white;
+}
+.status-onhold { 
+  background: linear-gradient(45deg, #9E9E9E, #757575);
+  color: white;
+}
+
+/* Enhanced Task Update Specific Styles */
+.task-update-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(15px);
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.task-update-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(45deg, #4CAF50, #2196F3);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.task-update-card:hover {
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+  border-color: rgba(76, 175, 80, 0.4);
+}
+
+.task-update-card:hover::before {
+  opacity: 1;
+}
+
+.task-progress {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  height: 10px;
+  overflow: hidden;
+  margin: 1rem 0;
+  position: relative;
+}
+
+.task-progress::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border-radius: 15px;
+}
+
+.task-progress-bar {
+  background: linear-gradient(45deg, #4CAF50, #8BC34A, #2196F3);
+  background-size: 200% 200%;
+  animation: gradientShift 3s ease infinite;
+  height: 100%;
+  transition: width 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border-radius: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-progress-bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes shimmer {
+  0% { left: -50%; }
+  100% { left: 150%; }
+}
+
+.priority-high { 
+  border-left: 6px solid #F44336; 
+  background: linear-gradient(135deg, rgba(244, 67, 54, 0.1), rgba(244, 67, 54, 0.05));
+}
+.priority-medium { 
+  border-left: 6px solid #FF9800; 
+  background: linear-gradient(135deg, rgba(255, 152, 0, 0.1), rgba(255, 152, 0, 0.05));
+}
+.priority-low { 
+  border-left: 6px solid #4CAF50; 
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.05));
+}
+
+.task-meta {
+  font-size: 0.9rem;
+  opacity: 0.9;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.photo-badge {
+  background: linear-gradient(45deg, #2196F3, #1976D2);
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Enhanced Settings specific styles */
+.settings-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  backdrop-filter: blur(15px);
+  transition: all 0.3s ease;
+}
+
+.settings-card:hover {
+  border-color: rgba(76, 175, 80, 0.3);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.form-control, .form-select {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  border-radius: 15px;
+  padding: 0.8rem 1.2rem;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
+  border-color: #4CAF50;
+  color: white;
+  box-shadow: 0 0 0 0.3rem rgba(76, 175, 80, 0.25);
+  transform: scale(1.02);
+}
+
+.form-control::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Enhanced Timeline styles */
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, #4CAF50, #2196F3, #FF9800);
+  border-radius: 3px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1rem;
+  border-radius: 15px;
+  transition: all 0.3s ease;
+}
+
+.timeline-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(5px);
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -1.5rem;
+  top: 1rem;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
+}
+
+/* Enhanced Filter buttons */
+.btn-group .btn {
+  border-radius: 25px;
+  margin: 0 0.2rem;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-primary.active,
+.btn-outline-warning.active,
+.btn-outline-info.active,
+.btn-outline-success.active,
+.btn-outline-secondary.active {
+  background: linear-gradient(45deg, currentColor, currentColor);
+  border-color: currentColor;
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive Enhancements */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 280px;
+  }
+  
+  .sidebar.show {
+    transform: translateX(0);
+  }
+  
+  .main-content {
+    margin-left: 0;
+  }
+  
+  .menu-toggle {
+    display: block;
+  }
+  
+  .section {
+    padding: 1.5rem;
+  }
+  
+  .task-update-card {
+    padding: 1.5rem;
+  }
+}
+
+/* Enhanced Animation */
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(30px) scale(0.95); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.section.active-section {
+  animation: fadeIn 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  top: 100px;
+  right: 20px;
+  z-index: 1100;
+}
+
+.custom-toast {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(30, 30, 30, 0.8));
+  border: 2px solid rgba(76, 175, 80, 0.3);
+  border-radius: 15px;
+  backdrop-filter: blur(15px);
+  color: white;
+}
+
+/* Loading animation */
+.loading-spinner {
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top: 3px solid #4CAF50;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Enhanced scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(45deg, #4CAF50, #45a049);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(45deg, #45a049, #4CAF50);
+}
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <i class="fas fa-recycle"></i>
+    WasteManager Pro
+  </div>
+  <ul class="sidebar-menu">
+    <li><a href="#" onclick="showSection('dashboard')" class="active" id="nav-dashboard">
+      <i class="fas fa-chart-line"></i> Dashboard
+    </a></li>
+    <li><a href="#" onclick="showSection('pickups')" id="nav-pickups">
+      <i class="fas fa-truck"></i> Manage Pickups
+    </a></li>
+    <li><a href="#" onclick="showSection('task-updates')" id="nav-task-updates">
+      <i class="fas fa-tasks"></i> Task Updates
+    </a></li>
+    <li><a href="#" onclick="showSection('employees')" id="nav-employees">
+      <i class="fas fa-users"></i> Manage Employees
+    </a></li>
+    <li><a href="#" onclick="showSection('issues')" id="nav-issues">
+      <i class="fas fa-exclamation-triangle"></i> Manage Issues
+    </a></li>
+    <li><a href="#" onclick="showSection('analytics')" id="nav-analytics">
+      <i class="fas fa-chart-pie"></i> Analytics
+    </a></li>
+    <li><a href="#" onclick="showSection('notifications')" id="nav-notifications">
+      <i class="fas fa-bell"></i> Notifications
+    </a></li>
+    <li><a href="#" onclick="showSection('settings')" id="nav-settings">
+      <i class="fas fa-cog"></i> Settings
+    </a></li>
+    <li><a href="#" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </a></li>
+  </ul>
+</div>
+
+<!-- Main Content -->
+<div class="main-content" id="mainContent">
+  <!-- Top Header -->
+  <div class="top-header">
+    <button class="menu-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <h4 class="mb-0" id="pageTitle">Dashboard</h4>
+    <div class="header-actions">
+      <span class="badge bg-success">Online</span>
+      <div class="dropdown">
+        <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          Admin User
+        </button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item" href="#" onclick="showSection('settings')">Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="/pages/adminLogin.html" onclick="logout()">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Section -->
+  <div id="dashboard" class="section active-section">
+    <div class="row g-4 mb-4">
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-truck fa-3x text-primary mb-3"></i>
+          <h5>Total Pickups</h5>
+          <h2 id="totalPickups" class="text-primary">5</h2>
+          <small class="text-muted">Active routes</small>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+          <h5>Task Updates</h5>
+          <h2 id="totalTaskUpdates" class="text-warning">8</h2>
+          <small class="text-muted">Recent updates</small>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+          <h5>Pending Issues</h5>
+          <h2 id="pendingIssues" class="text-danger">1</h2>
+          <small class="text-muted">Need attention</small>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6">
+        <div class="card stat-card p-4 text-center">
+          <i class="fas fa-user-check fa-3x text-success mb-3"></i>
+          <h5>Active Employees</h5>
+          <h2 id="activeEmployees" class="text-success">2</h2>
+          <small class="text-muted">Currently working</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-chart-line me-2"></i>Recent Activities</h5>
+          </div>
+          <div class="card-body">
+            <div class="timeline" id="recentActivities">
+              <!-- Activities will be populated here -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <h5><i class="fas fa-calendar-alt me-2"></i>Quick Actions</h5>
+          </div>
+          <div class="card-body">
+            <div class="d-grid gap-3">
+              <button class="btn btn-success" onclick="addPickup()">
+                <i class="fas fa-plus me-2"></i>New Pickup
+              </button>
+              <button class="btn btn-primary" onclick="addEmployee()">
+                <i class="fas fa-user-plus me-2"></i>Add Employee
+              </button>
+              <button class="btn btn-info" onclick="showSection('task-updates')">
+                <i class="fas fa-tasks me-2"></i>View Task Updates
+              </button>
+              <button class="btn btn-warning" onclick="showSection('analytics')">
+                <i class="fas fa-chart-bar me-2"></i>View Reports
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Updates Section -->
+  <div id="task-updates" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="fas fa-tasks me-2"></i>Employee Task Updates</h3>
+      <div class="btn-group">
+        <button class="btn btn-outline-primary active" onclick="filterTaskUpdates('all')" id="filter-all">All</button>
+        <button class="btn btn-outline-warning" onclick="filterTaskUpdates('pending')" id="filter-pending">Pending</button>
+        <button class="btn btn-outline-info" onclick="filterTaskUpdates('progress')" id="filter-progress">In Progress</button>
+        <button class="btn btn-outline-success" onclick="filterTaskUpdates('completed')" id="filter-completed">Completed</button>
+        <button class="btn btn-outline-secondary" onclick="filterTaskUpdates('onhold')" id="filter-onhold">On Hold</button>
+      </div>
+    </div>
+
+    <!-- Task Update Summary Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>Pending Updates</h6>
+          <h3 class="text-warning" id="pendingUpdates">2</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>In Progress</h6>
+          <h3 class="text-info" id="progressUpdates">3</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>Completed Today</h6>
+          <h3 class="text-success" id="completedUpdates">2</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card stat-card p-3 text-center">
+          <h6>On Hold</h6>
+          <h3 class="text-secondary" id="onholdUpdates">1</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Task Updates List -->
+    <div class="row" id="taskUpdatesContainer">
+      <!-- Task updates will be populated here -->
+    </div>
+  </div>
+
+  <!-- Manage Pickups -->
+  <div id="pickups" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="fas fa-truck me-2"></i>Manage Pickups</h3>
+      <button class="btn btn-success" onclick="addPickup()">
+        <i class="fas fa-plus me-2"></i>Add Pickup
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="pickupTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Address</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Employee</th>
+                <th>Priority</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Employees -->
+  <div id="employees" class="section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3><i class="fas fa-users me-2"></i>Manage Employees</h3>
+      <button class="btn btn-success" onclick="addEmployee()">
+        <i class="fas fa-user-plus me-2"></i>Add Employee
+      </button>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="employeeTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Assigned Pickups</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Issues -->
+  <div id="issues" class="section">
+    <h3 class="mb-4"><i class="fas fa-exclamation-triangle me-2"></i>Manage Issues</h3>
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle" id="issuesTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Address</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics -->
+  <div id="analytics" class="section">
+    <h3 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Analytics & Reports</h3>
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Pickup Types Distribution</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="pickupTypeChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>Employee Performance</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="employeeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Monthly Pickup Trends</h5>
+          </div>
+          <div class="card-body">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="notifications" class="section">
+    <h3 class="mb-4"><i class="fas fa-bell me-2"></i>Notifications</h3>
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5>Recent Notifications</h5>
+          <button class="btn btn-outline-primary btn-sm" onclick="clearAllNotifications()">
+            <i class="fas fa-trash me-2"></i>Clear All
+          </button>
+        </div>
+        <div id="notificationList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Section -->
+  <div id="settings" class="section">
+    <h3 class="mb-4"><i class="fas fa-cog me-2"></i>System Settings</h3>
+    
+    <!-- General Settings -->
+    <div class="settings-card">
+      <h5><i class="fas fa-sliders-h me-2"></i>General Settings</h5>
+      <div class="row g-3 mt-2">
+        <div class="col-md-6">
+          <label class="form-label">Company Name</label>
+          <input type="text" class="form-control" id="companyName" value="WasteManager Pro">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Contact Email</label>
+          <input type="email" class="form-control" id="contactEmail" value="admin@wastemanager.com">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-control" id="phoneNumber" value="+94 11 123 4567">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Time Zone</label>
+          <select class="form-select" id="timeZone">
+            <option value="Asia/Colombo" selected>Asia/Colombo (LK)</option>
+            <option value="UTC">UTC</option>
+            <option value="Asia/Dubai">Asia/Dubai</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Settings -->
+    <div class="settings-card">
+      <h5><i class="fas fa-bell me-2"></i>Notification Preferences</h5>
+      <div class="row g-3 mt-2">
+        <div class="col-md-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+            <label class="form-check-label" for="emailNotifications">
+              Email Notifications
+            </label>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="smsNotifications">
+            <label class="form-check-label" for="smsNotifications">
+              SMS Notifications
+            </label>
+          </div>
+        </div>
+        <div class="col-md-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="pushNotifications" checked>
+            <label class="form-check-label" for="pushNotifications">
+              Push Notifications
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-success btn-lg" onclick="saveSettings()">
+        <i class="fas fa-save me-2"></i>Save All Settings
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Global Variables
+let pickups = [
+  {id: 'P001', date: "2025-09-19", address: "Main Street, Colombo", type: "Food Waste", status: "Pending", employee: "John Doe", priority: "high"},
+  {id: 'P002', date: "2025-09-20", address: "Lake Road, Kandy", type: "Metal", status: "In Progress", employee: "Mary Silva", priority: "medium"},
+  {id: 'P003', date: "2025-09-21", address: "Park Avenue, Galle", type: "Plastic", status: "Completed", employee: "John Doe", priority: "low"},
+  {id: 'P004', date: "2025-09-22", address: "Station Road, Negombo", type: "Glass", status: "Pending", employee: "Mary Silva", priority: "high"},
+  {id: 'P005', date: "2025-09-23", address: "Beach Road, Matara", type: "Mixed", status: "Completed", employee: "John Doe", priority: "medium"}
+];
+
+let employees = [
+  {id: 'E001', name: "John Doe", contact: "071-1234567", email: "john@waste.lk", status: "Active"},
+  {id: 'E002', name: "Mary Silva", contact: "071-9876543", email: "mary@waste.lk", status: "Active"}
+];
+
+let issues = [
+  {date: "2025-09-18", address: "Main Street", type: "Missed Pickup", description: "Garbage not collected", status: "Pending"},
+  {date: "2025-09-17", address: "Oak Street", type: "Equipment Issue", description: "Truck breakdown", status: "Resolved"},
+  {date: "2025-09-16", address: "Pine Road", type: "Schedule Change", description: "Customer requested time change", status: "Resolved"}
+];
+
+let taskUpdates = [
+  {
+    id: 'TU001',
+    pickupId: 'P001',
+    employeeName: 'John Doe',
+    location: 'Main Street, Colombo',
+    status: 'In Progress',
+    updateTime: '2025-09-17 10:30:00',
+    notes: 'Started pickup process, heavy items require additional assistance',
+    photos: 2,
+    priority: 'high',
+    estimatedCompletion: '2025-09-17 12:00:00',
+    actualCompletion: null,
+    progress: 60
+  },
+  {
+    id: 'TU002',
+    pickupId: 'P002',
+    employeeName: 'Mary Silva',
+    location: 'Lake Road, Kandy',
+    status: 'Completed',
+    updateTime: '2025-09-17 14:15:00',
+    notes: 'Pickup completed successfully, all items collected',
+    photos: 1,
+    priority: 'medium',
+    estimatedCompletion: '2025-09-17 15:00:00',
+    actualCompletion: '2025-09-17 14:15:00',
+    progress: 100
+  },
+  {
+    id: 'TU003',
+    pickupId: 'P003',
+    employeeName: 'John Doe',
+    location: 'Park Avenue, Galle',
+    status: 'Pending',
+    updateTime: '2025-09-17 08:00:00',
+    notes: 'Route assigned, heading to location',
+    photos: 0,
+    priority: 'low',
+    estimatedCompletion: '2025-09-17 16:00:00',
+    actualCompletion: null,
+    progress: 10
+  },
+  {
+    id: 'TU004',
+    pickupId: 'P004',
+    employeeName: 'Mary Silva',
+    location: 'Station Road, Negombo',
+    status: 'In Progress',
+    updateTime: '2025-09-17 09:45:00',
+    notes: 'Arrived at location, customer not available, waiting',
+    photos: 1,
+    priority: 'high',
+    estimatedCompletion: '2025-09-17 11:30:00',
+    actualCompletion: null,
+    progress: 40
+  },
+  {
+    id: 'TU005',
+    pickupId: 'P005',
+    employeeName: 'John Doe',
+    location: 'Beach Road, Matara',
+    status: 'Completed',
+    updateTime: '2025-09-17 13:20:00',
+    notes: 'Mixed waste collection completed, sorted on-site',
+    photos: 2,
+    priority: 'medium',
+    estimatedCompletion: '2025-09-17 14:00:00',
+    actualCompletion: '2025-09-17 13:20:00',
+    progress: 100
+  },
+  {
+    id: 'TU006',
+    pickupId: 'P001',
+    employeeName: 'John Doe',
+    location: 'Main Street, Colombo',
+    status: 'On Hold',
+    updateTime: '2025-09-17 11:00:00',
+    notes: 'Equipment malfunction, waiting for replacement truck',
+    photos: 1,
+    priority: 'high',
+    estimatedCompletion: null,
+    actualCompletion: null,
+    progress: 30
+  },
+  {
+    id: 'TU007',
+    pickupId: 'P002',
+    employeeName: 'Mary Silva',
+    location: 'Lake Road, Kandy',
+    status: 'In Progress',
+    updateTime: '2025-09-17 12:30:00',
+    notes: 'Loading metal waste, almost finished',
+    photos: 3,
+    priority: 'medium',
+    estimatedCompletion: '2025-09-17 13:15:00',
+    actualCompletion: null,
+    progress: 85
+  },
+  {
+    id: 'TU008',
+    pickupId: 'P003',
+    employeeName: 'John Doe',
+    location: 'Park Avenue, Galle',
+    status: 'Pending',
+    updateTime: '2025-09-17 07:30:00',
+    notes: 'Scheduled for afternoon pickup',
+    photos: 0,
+    priority: 'low',
+    estimatedCompletion: '2025-09-17 15:30:00',
+    actualCompletion: null,
+    progress: 0
+  }
+];
+
+let notifications = [
+  "New pickup request at Main Street",
+  "Employee Mary updated status to In Progress", 
+  "New issue reported: Missed Pickup",
+  "Pickup completed at Park Avenue",
+  "Employee John assigned to new route",
+  "Task TU001 updated with photos",
+  "Equipment malfunction reported",
+  "New employee added to system"
+];
+
+let currentFilter = 'all';
+
+// Navigation Functions
+function showSection(sectionId) {
+  // Hide all sections
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+  // Show selected section
+  document.getElementById(sectionId).classList.add('active-section');
+  
+  // Update navigation
+  document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+  document.getElementById('nav-' + sectionId).classList.add('active');
+  
+  // Update page title
+  const titles = {
+    dashboard: 'Dashboard',
+    pickups: 'Manage Pickups',
+    'task-updates': 'Task Updates',
+    employees: 'Manage Employees', 
+    issues: 'Manage Issues',
+    analytics: 'Analytics & Reports',
+    notifications: 'Notifications',
+    settings: 'System Settings'
+  };
+  document.getElementById('pageTitle').textContent = titles[sectionId] || 'Dashboard';
+  
+  // Render specific content based on section
+  if (sectionId === 'pickups') {
+    renderPickups();
+  } else if (sectionId === 'employees') {
+    renderEmployees();
+  } else if (sectionId === 'issues') {
+    renderIssues();
+  } else if (sectionId === 'task-updates') {
+    renderTaskUpdates();
+  } else if (sectionId === 'notifications') {
+    renderNotifications();
+  } else if (sectionId === 'analytics') {
+    setTimeout(renderCharts, 100);
+  } else if (sectionId === 'dashboard') {
+    renderRecentActivities();
+  }
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const mainContent = document.getElementById('mainContent');
+  
+  if (window.innerWidth <= 768) {
+    sidebar.classList.toggle('show');
+  } else {
+    sidebar.classList.toggle('collapsed');
+    mainContent.classList.toggle('expanded');
+  }
+}
+
+// Task Updates Functions
+function renderTaskUpdates() {
+  const container = document.getElementById('taskUpdatesContainer');
+  container.innerHTML = '';
+  
+  // Filter task updates based on current filter
+  let filteredUpdates = taskUpdates;
+  if (currentFilter !== 'all') {
+    const filterMap = {
+      'pending': 'Pending',
+      'progress': 'In Progress',
+      'completed': 'Completed',
+      'onhold': 'On Hold'
+    };
+    filteredUpdates = taskUpdates.filter(update => 
+      update.status === filterMap[currentFilter]
+    );
+  }
+  
+  filteredUpdates.forEach(update => {
+    const col = document.createElement('div');
+    col.className = 'col-lg-6 col-xl-4';
+    
+    const statusClass = update.status.toLowerCase().replace(' ', '');
+    const priorityClass = `priority-${update.priority}`;
+    
+    col.innerHTML = `
+      <div class="task-update-card ${priorityClass}">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h6 class="mb-1"><i class="fas fa-user me-2"></i>${update.employeeName}</h6>
+            <p class="task-meta mb-0">${update.pickupId} • ${update.location}</p>
+          </div>
+          <span class="badge status-${statusClass}">${update.status}</span>
+        </div>
+        
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small">Progress</span>
+            <span class="small">${update.progress}%</span>
+          </div>
+          <div class="task-progress">
+            <div class="task-progress-bar" style="width: ${update.progress}%"></div>
+          </div>
+        </div>
+        
+        <p class="mb-2"><i class="fas fa-sticky-note me-2"></i>${update.notes}</p>
+        
+        <div class="d-flex justify-content-between align-items-center task-meta">
+          <div>
+            <i class="fas fa-clock me-1"></i>
+            <span>${new Date(update.updateTime).toLocaleString()}</span>
+          </div>
+          ${update.photos > 0 ? `<span class="photo-badge"><i class="fas fa-camera me-1"></i>${update.photos} photos</span>` : ''}
+        </div>
+        
+        <div class="mt-3">
+          <button class="btn btn-sm btn-primary me-2" onclick="viewTaskUpdateDetails('${update.id}')">
+            <i class="fas fa-eye me-1"></i>View Details
+          </button>
+          <button class="btn btn-sm btn-warning" onclick="updateTaskStatus('${update.id}')">
+            <i class="fas fa-edit me-1"></i>Update Status
+          </button>
+        </div>
+      </div>
+    `;
+    
+    container.appendChild(col);
+  });
+  
+  // Update summary stats
+  updateTaskUpdateStats();
+}
+
+function filterTaskUpdates(filter) {
+  currentFilter = filter;
+  
+  // Update active button
+  document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(`filter-${filter}`).classList.add('active');
+  
+  renderTaskUpdates();
+}
+
+function updateTaskUpdateStats() {
+  const pending = taskUpdates.filter(u => u.status === 'Pending').length;
+  const progress = taskUpdates.filter(u => u.status === 'In Progress').length;
+  const completed = taskUpdates.filter(u => u.status === 'Completed').length;
+  const onhold = taskUpdates.filter(u => u.status === 'On Hold').length;
+  
+  document.getElementById('pendingUpdates').textContent = pending;
+  document.getElementById('progressUpdates').textContent = progress;
+  document.getElementById('completedUpdates').textContent = completed;
+  document.getElementById('onholdUpdates').textContent = onhold;
+}
+
+function viewTaskUpdateDetails(updateId) {
+  const update = taskUpdates.find(u => u.id === updateId);
+  if (!update) return;
+  
+  Swal.fire({
+    title: `Task Update Details - ${update.id}`,
+    html: `
+      <div class="text-start">
+        <p><strong>Pickup ID:</strong> ${update.pickupId}</p>
+        <p><strong>Employee:</strong> ${update.employeeName}</p>
+        <p><strong>Location:</strong> ${update.location}</p>
+        <p><strong>Status:</strong> <span class="badge status-${update.status.toLowerCase().replace(' ', '')}">${update.status}</span></p>
+        <p><strong>Priority:</strong> <span class="badge bg-${update.priority === 'high' ? 'danger' : update.priority === 'medium' ? 'warning' : 'success'}">${update.priority}</span></p>
+        <p><strong>Progress:</strong> ${update.progress}%</p>
+        <p><strong>Last Update:</strong> ${new Date(update.updateTime).toLocaleString()}</p>
+        <p><strong>Notes:</strong> ${update.notes}</p>
+        <p><strong>Photos:</strong> ${update.photos} attached</p>
+        ${update.estimatedCompletion ? `<p><strong>Estimated Completion:</strong> ${new Date(update.estimatedCompletion).toLocaleString()}</p>` : ''}
+        ${update.actualCompletion ? `<p><strong>Actual Completion:</strong> ${new Date(update.actualCompletion).toLocaleString()}</p>` : ''}
+      </div>
+    `,
+    icon: 'info',
+    confirmButtonText: 'Close',
+    confirmButtonColor: '#3498db'
+  });
+}
+
+function updateTaskStatus(updateId) {
+  const update = taskUpdates.find(u => u.id === updateId);
+  if (!update) return;
+  
+  Swal.fire({
+    title: `Update Task Status - ${update.id}`,
+    html: `
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        <select id="swalStatus" class="swal2-select">
+          <option value="Pending" ${update.status === 'Pending' ? 'selected' : ''}>Pending</option>
+          <option value="In Progress" ${update.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+          <option value="Completed" ${update.status === 'Completed' ? 'selected' : ''}>Completed</option>
+          <option value="On Hold" ${update.status === 'On Hold' ? 'selected' : ''}>On Hold</option>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Progress (%)</label>
+        <input type="range" id="swalProgress" class="form-range" min="0" max="100" value="${update.progress}" oninput="document.getElementById('progressValue').textContent = this.value">
+        <div class="text-center"><span id="progressValue">${update.progress}</span>%</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        <textarea id="swalNotes" class="swal2-textarea" rows="3">${update.notes}</textarea>
+      </div>
+    `,
+    confirmButtonText: 'Update Task',
+    showCancelButton: true,
+    preConfirm: () => {
+      const status = document.getElementById('swalStatus').value;
+      const progress = document.getElementById('swalProgress').value;
+      const notes = document.getElementById('swalNotes').value;
+      
+      // Update the task
+      update.status = status;
+      update.progress = parseInt(progress);
+      update.notes = notes;
+      update.updateTime = new Date().toISOString();
+      
+      if (status === 'Completed') {
+        update.actualCompletion = new Date().toISOString();
+        update.progress = 100;
+      }
+      
+      notifications.unshift(`Task ${update.id} updated: ${status} (${progress}%)`);
+      renderTaskUpdates();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Task status updated successfully', 'success');
+    }
+  });
+}
+
+// Rendering Functions
+function renderPickups() {
+  const tbody = document.querySelector("#pickupTable tbody");
+  tbody.innerHTML = "";
+  
+  pickups.forEach((pickup, i) => {
+    const tr = document.createElement("tr");
+    const statusClass = `status-${pickup.status.toLowerCase().replace(' ', '')}`;
+    const priorityColor = pickup.priority === 'high' ? 'danger' : pickup.priority === 'medium' ? 'warning' : 'success';
+    
+    tr.innerHTML = `
+      <td><strong>${pickup.id}</strong></td>
+      <td>${pickup.date}</td>
+      <td><i class="fas fa-map-marker-alt me-2"></i>${pickup.address}</td>
+      <td><span class="badge bg-info">${pickup.type}</span></td>
+      <td><span class="badge ${statusClass}">${pickup.status}</span></td>
+      <td>${pickup.employee || '<span class="text-muted">Unassigned</span>'}</td>
+      <td><span class="badge bg-${priorityColor}">${pickup.priority}</span></td>
+      <td>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-primary" onclick="editPickup(${i})" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-danger" onclick="deletePickup(${i})" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+          <button class="btn btn-warning" onclick="assignEmployee(${i})" title="Assign">
+            <i class="fas fa-user-plus"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  updateDashboardStats();
+}
+
+function renderEmployees() {
+  const tbody = document.querySelector("#employeeTable tbody");
+  tbody.innerHTML = "";
+  
+  employees.forEach((employee, i) => {
+    const assignedCount = pickups.filter(p => p.employee === employee.name).length;
+    const tr = document.createElement("tr");
+    const statusClass = employee.status === 'Active' ? 'bg-success' : 'bg-secondary';
+    
+    tr.innerHTML = `
+      <td><strong>${employee.id}</strong></td>
+      <td><i class="fas fa-user me-2"></i>${employee.name}</td>
+      <td><i class="fas fa-phone me-2"></i>${employee.contact}</td>
+      <td><i class="fas fa-envelope me-2"></i>${employee.email}</td>
+      <td><span class="badge ${statusClass}">${employee.status}</span></td>
+      <td><span class="badge bg-primary">${assignedCount}</span></td>
+      <td>
+        <div class="btn-group btn-group-sm">
+          <button class="btn btn-primary" onclick="editEmployee(${i})" title="Edit">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-danger" onclick="deleteEmployee(${i})" title="Delete">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  updateDashboardStats();
+}
+
+function renderIssues() {
+  const tbody = document.querySelector("#issuesTable tbody");
+  tbody.innerHTML = "";
+  
+  issues.forEach((issue, i) => {
+    const tr = document.createElement("tr");
+    const statusClass = `status-${issue.status.toLowerCase().replace(' ', '')}`;
+    
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${issue.date}</td>
+      <td><i class="fas fa-map-marker-alt me-2"></i>${issue.address}</td>
+      <td><span class="badge bg-warning">${issue.type}</span></td>
+      <td>${issue.description}</td>
+      <td><span class="badge ${statusClass}">${issue.status}</span></td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="updateIssue(${i})" title="Update Status">
+          <i class="fas fa-edit me-1"></i>Update
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  
+  updateDashboardStats();
+}
+
+function renderNotifications() {
+  const container = document.getElementById("notificationList");
+  container.innerHTML = "";
+  
+  if (notifications.length === 0) {
+    container.innerHTML = '<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>No new notifications</div>';
+    return;
+  }
+  
+  notifications.forEach((notification, i) => {
+    const div = document.createElement("div");
+    div.className = "alert alert-secondary d-flex justify-content-between align-items-center";
+    div.innerHTML = `
+      <div>
+        <i class="fas fa-bell me-2"></i>${notification}
+        <small class="text-muted d-block">Just now</small>
+      </div>
+      <button class="btn btn-sm btn-outline-danger" onclick="removeNotification(${i})" title="Remove">
+        <i class="fas fa-times"></i>
+      </button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderRecentActivities() {
+  const container = document.getElementById("recentActivities");
+  if (!container) return;
+  
+  container.innerHTML = "";
+  const activities = notifications.slice(0, 5);
+  
+  activities.forEach((activity, i) => {
+    const div = document.createElement("div");
+    div.className = "timeline-item";
+    div.innerHTML = `
+      <div>
+        <strong>${activity}</strong>
+        <small class="text-muted d-block">Just now</small>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateDashboardStats() {
+  document.getElementById('totalPickups').textContent = pickups.length;
+  document.getElementById('totalTaskUpdates').textContent = taskUpdates.length;
+  document.getElementById('pendingIssues').textContent = issues.filter(i => i.status === 'Pending').length;
+  document.getElementById('activeEmployees').textContent = employees.filter(e => e.status === 'Active').length;
+}
+
+// CRUD Functions for Pickups
+function addPickup() {
+  Swal.fire({
+    title: 'Add New Pickup',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input type="date" id="swalDate" class="swal2-input" placeholder="Date">
+        </div>
+        <div class="col-12">
+          <input type="text" id="swalAddress" class="swal2-input" placeholder="Address">
+        </div>
+        <div class="col-12">
+          <select id="swalType" class="swal2-select">
+            <option value="">Select Waste Type</option>
+            <option value="Food Waste">Food Waste</option>
+            <option value="Plastic">Plastic</option>
+            <option value="Metal">Metal</option>
+            <option value="Glass">Glass</option>
+            <option value="Paper">Paper</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <select id="swalPriority" class="swal2-select">
+            <option value="">Select Priority</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Add Pickup',
+    showCancelButton: true,
+    preConfirm: () => {
+      const date = document.getElementById('swalDate').value;
+      const address = document.getElementById('swalAddress').value;
+      const type = document.getElementById('swalType').value;
+      const priority = document.getElementById('swalPriority').value;
+      
+      if (date && address && type && priority) {
+        const newId = 'P' + String(pickups.length + 1).padStart(3, '0');
+        pickups.push({
+          id: newId,
+          date: date,
+          address: address,
+          type: type,
+          status: "Pending",
+          employee: "",
+          priority: priority
+        });
+        notifications.unshift(`New pickup ${newId} scheduled at ${address} for ${date}`);
+        renderPickups();
+        renderNotifications();
+        renderRecentActivities();
+        
+        Swal.fire('Success!', 'Pickup added successfully', 'success');
+      } else {
+        Swal.showValidationMessage("All fields are required");
+      }
+    }
+  });
+}
+
+function editPickup(index) {
+  const pickup = pickups[index];
+  
+  Swal.fire({
+    title: 'Edit Pickup',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input type="date" id="swalDate" class="swal2-input" value="${pickup.date}">
+        </div>
+        <div class="col-12">
+          <input type="text" id="swalAddress" class="swal2-input" value="${pickup.address}">
+        </div>
+        <div class="col-12">
+          <select id="swalType" class="swal2-select">
+            <option value="Food Waste" ${pickup.type === 'Food Waste' ? 'selected' : ''}>Food Waste</option>
+            <option value="Plastic" ${pickup.type === 'Plastic' ? 'selected' : ''}>Plastic</option>
+            <option value="Metal" ${pickup.type === 'Metal' ? 'selected' : ''}>Metal</option>
+            <option value="Glass" ${pickup.type === 'Glass' ? 'selected' : ''}>Glass</option>
+            <option value="Paper" ${pickup.type === 'Paper' ? 'selected' : ''}>Paper</option>
+            <option value="Mixed" ${pickup.type === 'Mixed' ? 'selected' : ''}>Mixed</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <select id="swalStatus" class="swal2-select">
+            <option value="Pending" ${pickup.status === 'Pending' ? 'selected' : ''}>Pending</option>
+            <option value="In Progress" ${pickup.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+            <option value="Completed" ${pickup.status === 'Completed' ? 'selected' : ''}>Completed</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <select id="swalPriority" class="swal2-select">
+            <option value="low" ${pickup.priority === 'low' ? 'selected' : ''}>Low</option>
+            <option value="medium" ${pickup.priority === 'medium' ? 'selected' : ''}>Medium</option>
+            <option value="high" ${pickup.priority === 'high' ? 'selected' : ''}>High</option>
+          </select>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Save Changes',
+    showCancelButton: true,
+    preConfirm: () => {
+      pickups[index].date = document.getElementById('swalDate').value;
+      pickups[index].address = document.getElementById('swalAddress').value;
+      pickups[index].type = document.getElementById('swalType').value;
+      pickups[index].status = document.getElementById('swalStatus').value;
+      pickups[index].priority = document.getElementById('swalPriority').value;
+      
+      notifications.unshift(`Pickup ${pickups[index].id} at ${pickups[index].address} updated`);
+      renderPickups();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Pickup updated successfully', 'success');
+    }
+  });
+}
+
+function deletePickup(index) {
+  Swal.fire({
+    title: 'Delete Pickup?',
+    text: `Are you sure you want to delete pickup ${pickups[index].id} at ${pickups[index].address}?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    confirmButtonText: 'Yes, delete it!'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const deletedPickup = pickups.splice(index, 1)[0];
+      notifications.unshift(`Pickup ${deletedPickup.id} at ${deletedPickup.address} deleted`);
+      renderPickups();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Deleted!', 'Pickup has been deleted.', 'success');
+    }
+  });
+}
+
+function assignEmployee(index) {
+  const activeEmployees = employees.filter(e => e.status === 'Active');
+  
+  if (activeEmployees.length === 0) {
+    Swal.fire('No Active Employees', 'Please add active employees first', 'warning');
+    return;
+  }
+  
+  let options = activeEmployees.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+  
+  Swal.fire({
+    title: 'Assign Employee',
+    html: `<select id="swalEmp" class="swal2-select"><option value="">Select Employee</option>${options}</select>`,
+    confirmButtonText: 'Assign',
+    showCancelButton: true,
+    preConfirm: () => {
+      const employeeName = document.getElementById('swalEmp').value;
+      if (employeeName) {
+        pickups[index].employee = employeeName;
+        notifications.unshift(`Employee ${employeeName} assigned to pickup ${pickups[index].id} at ${pickups[index].address}`);
+        renderPickups();
+        renderNotifications();
+        renderRecentActivities();
+        
+        Swal.fire('Success!', 'Employee assigned successfully', 'success');
+      } else {
+        Swal.showValidationMessage("Please select an employee");
+      }
+    }
+  });
+}
+
+// CRUD Functions for Employees
+function addEmployee() {
+  Swal.fire({
+    title: 'Add New Employee',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input id="swalName" class="swal2-input" placeholder="Full Name">
+        </div>
+        <div class="col-12">
+          <input id="swalContact" class="swal2-input" placeholder="Contact Number">
+        </div>
+        <div class="col-12">
+          <input id="swalEmail" class="swal2-input" type="email" placeholder="Email Address">
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Add Employee',
+    showCancelButton: true,
+    preConfirm: () => {
+      const name = document.getElementById('swalName').value;
+      const contact = document.getElementById('swalContact').value;
+      const email = document.getElementById('swalEmail').value;
+      
+      if (name && contact && email) {
+        const newId = 'E' + String(employees.length + 1).padStart(3, '0');
+        employees.push({
+          id: newId,
+          name: name,
+          contact: contact,
+          email: email,
+          status: "Active"
+        });
+        notifications.unshift(`New employee ${name} (${newId}) added to the system`);
+        renderEmployees();
+        renderNotifications();
+        renderRecentActivities();
+        
+        Swal.fire('Success!', 'Employee added successfully', 'success');
+      } else {
+        Swal.showValidationMessage("All fields are required");
+      }
+    }
+  });
+}
+
+function editEmployee(index) {
+  const employee = employees[index];
+  
+  Swal.fire({
+    title: 'Edit Employee',
+    html: `
+      <div class="row g-3">
+        <div class="col-12">
+          <input id="swalName" class="swal2-input" value="${employee.name}">
+        </div>
+        <div class="col-12">
+          <input id="swalContact" class="swal2-input" value="${employee.contact}">
+        </div>
+        <div class="col-12">
+          <input id="swalEmail" class="swal2-input" type="email" value="${employee.email}">
+        </div>
+        <div class="col-12">
+          <select id="swalStatus" class="swal2-select">
+            <option value="Active" ${employee.status === 'Active' ? 'selected' : ''}>Active</option>
+            <option value="Inactive" ${employee.status === 'Inactive' ? 'selected' : ''}>Inactive</option>
+          </select>
+        </div>
+      </div>
+    `,
+    confirmButtonText: 'Save Changes',
+    showCancelButton: true,
+    preConfirm: () => {
+      employees[index].name = document.getElementById('swalName').value;
+      employees[index].contact = document.getElementById('swalContact').value;
+      employees[index].email = document.getElementById('swalEmail').value;
+      employees[index].status = document.getElementById('swalStatus').value;
+      
+      notifications.unshift(`Employee ${employees[index].name} (${employees[index].id}) details updated`);
+      renderEmployees();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Employee updated successfully', 'success');
+    }
+  });
+}
+
+function deleteEmployee(index) {
+  const employee = employees[index];
+  const assignedPickups = pickups.filter(p => p.employee === employee.name).length;
+  
+  if (assignedPickups > 0) {
+    Swal.fire({
+      title: 'Cannot Delete Employee',
+      text: `${employee.name} has ${assignedPickups} assigned pickup(s). Please reassign them first.`,
+      icon: 'warning'
+    });
+    return;
+  }
+  
+  Swal.fire({
+    title: 'Delete Employee?',
+    text: `Are you sure you want to delete ${employee.name}?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    confirmButtonText: 'Yes, delete!'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const deletedEmployee = employees.splice(index, 1)[0];
+      notifications.unshift(`Employee ${deletedEmployee.name} (${deletedEmployee.id}) removed from system`);
+      renderEmployees();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Deleted!', 'Employee has been deleted.', 'success');
+    }
+  });
+}
+
+// Issue Management
+function updateIssue(index) {
+  Swal.fire({
+    title: 'Update Issue Status',
+    input: 'select',
+    inputOptions: {
+      'Pending': 'Pending',
+      'In Progress': 'In Progress',
+      'Resolved': 'Resolved'
+    },
+    inputValue: issues[index].status,
+    showCancelButton: true,
+    confirmButtonText: 'Update Status',
+    preConfirm: (status) => {
+      issues[index].status = status;
+      notifications.unshift(`Issue at ${issues[index].address} marked as ${status}`);
+      renderIssues();
+      renderNotifications();
+      renderRecentActivities();
+      
+      Swal.fire('Success!', 'Issue status updated', 'success');
+    }
+  });
+}
+
+// Notification Management
+function removeNotification(index) {
+  notifications.splice(index, 1);
+  renderNotifications();
+  renderRecentActivities();
+}
+
+function clearAllNotifications() {
+  Swal.fire({
+    title: 'Clear All Notifications?',
+    text: 'This action cannot be undone',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, clear all!'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      notifications = [];
+      renderNotifications();
+      renderRecentActivities();
+      Swal.fire('Cleared!', 'All notifications have been cleared.', 'success');
+    }
+  });
+}
+
+// Charts
+let pickupTypeChart, employeeChart, monthlyChart;
+
+function renderCharts() {
+  // Pickup Types Chart
+  let typeCounts = {};
+  pickups.forEach(p => {
+    typeCounts[p.type] = (typeCounts[p.type] || 0) + 1;
+  });
+  
+  // Employee Performance Chart
+  let empCounts = {};
+  pickups.forEach(p => {
+    if (p.employee) {
+      empCounts[p.employee] = (empCounts[p.employee] || 0) + 1;
+    }
+  });
+  
+  // Monthly data (mock data for demonstration)
+  const monthlyData = [12, 19, 15, 25, 22, 30, 28, 35, 32, 40, 38, 45];
+  const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  
+  // Destroy existing charts
+  if (pickupTypeChart) pickupTypeChart.destroy();
+  if (employeeChart) employeeChart.destroy();
+  if (monthlyChart) monthlyChart.destroy();
+  
+  // Pickup Type Chart
+  const typeCtx = document.getElementById('pickupTypeChart');
+  if (typeCtx) {
+    pickupTypeChart = new Chart(typeCtx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(typeCounts),
+        datasets: [{
+          data: Object.values(typeCounts),
+          backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: 'white' }
+          }
+        }
+      }
+    });
+  }
+  
+  // Employee Chart
+  const empCtx = document.getElementById('employeeChart');
+  if (empCtx) {
+    employeeChart = new Chart(empCtx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(empCounts),
+        datasets: [{
+          label: 'Assigned Pickups',
+          data: Object.values(empCounts),
+          backgroundColor: '#36A2EB'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: 'white' } }
+        },
+        scales: {
+          x: { ticks: { color: 'white' } },
+          y: { ticks: { color: 'white' } }
+        }
+      }
+    });
+  }
+  
+  // Monthly Chart
+  const monthCtx = document.getElementById('monthlyChart');
+  if (monthCtx) {
+    monthlyChart = new Chart(monthCtx, {
+      type: 'line',
+      data: {
+        labels: monthLabels,
+        datasets: [{
+          label: 'Monthly Pickups',
+          data: monthlyData,
+          borderColor: '#4BC0C0',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { labels: { color: 'white' } }
+        },
+        scales: {
+          x: { ticks: { color: 'white' } },
+          y: { ticks: { color: 'white' } }
+        }
+      }
+    });
+  }
+}
+
+// Settings Functions
+function saveSettings() {
+  const settings = {
+    companyName: document.getElementById('companyName').value,
+    contactEmail: document.getElementById('contactEmail').value,
+    phoneNumber: document.getElementById('phoneNumber').value,
+    timeZone: document.getElementById('timeZone').value,
+    emailNotifications: document.getElementById('emailNotifications').checked,
+    smsNotifications: document.getElementById('smsNotifications').checked,
+    pushNotifications: document.getElementById('pushNotifications').checked
+  };
+  
+  notifications.unshift('System settings have been updated');
+  renderNotifications();
+  renderRecentActivities();
+  
+  Swal.fire('Success!', 'Settings saved successfully', 'success');
+}
+
+function logout() {
+  Swal.fire({
+    title: 'Logout?',
+    text: 'Are you sure you want to logout?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, logout'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire('Logged Out!', 'You have been logged out successfully', 'success').then(() => {
+        window.location.reload();
+      });
+    }
+  });
+}
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+  renderPickups();
+  renderEmployees();
+  renderIssues();
+  renderTaskUpdates();
+  renderNotifications();
+  renderRecentActivities();
+  updateDashboardStats();
+  updateTaskUpdateStats();
+  
+  // Handle responsive sidebar
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+      document.getElementById('sidebar').classList.remove('show');
+    }
+  });
+  
+  // Auto-refresh data every 30 seconds
+  setInterval(() => {
+    renderRecentActivities();
+    updateDashboardStats();
+    updateTaskUpdateStats();
+  }, 30000);
+});
+
+// Close sidebar when clicking outside on mobile
+document.addEventListener('click', function(event) {
+  const sidebar = document.getElementById('sidebar');
+  const menuToggle = document.querySelector('.menu-toggle');
+  
+  if (window.innerWidth <= 768) {
+    if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+      sidebar.classList.remove('show');
+    }
+  }
+});
+</script>
+ 
+</body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Schedule Pickup | Shanthi Waste Manager</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+        color: white;
+      }
+
+      body::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        z-index: -1;
+      }
+
+      .navbar-custom {
+        background: rgba(255, 255, 255, 0.1) !important;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 15px 0;
+      }
+
+      .navbar-brand {
+        font-weight: 800;
+        font-size: 1.6rem;
+        color: white !important;
+      }
+
+      .nav-link,
+      .btn-outline-light {
+        color: white !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border-radius: 25px;
+      }
+
+      .btn-outline-light:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-1px);
+        color: white !important;
+      }
+
+      .main-container {
+        padding: 40px 0;
+      }
+
+      .page-title {
+        text-align: center;
+        margin-bottom: 40px;
+        color: white;
+      }
+
+      .page-title h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        color: white;
+      }
+
+      .page-title p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        color: white;
+      }
+
+      .card-enhanced {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        margin-bottom: 30px;
+        transition: all 0.3s ease;
+      }
+
+      .card-enhanced:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.15);
+      }
+
+      .card-title {
+        font-weight: 700;
+        color: #2ecc71;
+        font-size: 1.8rem;
+        margin-bottom: 30px;
+        position: relative;
+        padding-bottom: 15px;
+      }
+
+      .card-title::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(45deg, #2ecc71, #2196f3);
+        border-radius: 2px;
+      }
+
+      .form-label {
+        font-weight: 600;
+        color: #2ecc71;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+      }
+
+      .form-control,
+      .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.8);
+        color: #2196f3;
+        font-weight: 500;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: #2ecc71;
+        box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        background: white;
+        transform: translateY(-1px);
+        color: #2196f3;
+      }
+
+      .form-control::placeholder {
+        color: #2196f3;
+        opacity: 0.7;
+      }
+
+      .input-group {
+        position: relative;
+        margin-bottom: 25px;
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #2ecc71;
+        z-index: 10;
+        margin-top: 25px;
+      }
+
+      .form-control.with-icon,
+      .form-select.with-icon {
+        padding-left: 45px;
+      }
+
+      .btn-primary-enhanced {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 15px 30px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px rgba(46, 204, 113, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-primary-enhanced:hover {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(46, 204, 113, 0.4);
+        color: white;
+      }
+
+      .btn-secondary-enhanced {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 15px 30px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px rgba(33, 150, 243, 0.3);
+      }
+
+      .btn-secondary-enhanced:hover {
+        background: linear-gradient(135deg, #1976d2 0%, #2196f3 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(33, 150, 243, 0.4);
+        color: white;
+      }
+
+      .table-enhanced {
+        background: transparent;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .table-enhanced thead th {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+        border: 0;
+        padding: 20px 15px;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+      }
+
+      .table-enhanced tbody tr {
+        background: rgba(255, 255, 255, 0.9);
+        transition: all 0.3s ease;
+      }
+
+      .table-enhanced tbody tr:hover {
+        background: rgba(255, 255, 255, 1);
+        transform: scale(1.01);
+      }
+
+      .table-enhanced tbody td {
+        padding: 18px 15px;
+        vertical-align: middle;
+        border: 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        color: #2196f3;
+        font-weight: 500;
+      }
+
+      .table-enhanced tbody td strong {
+        color: #2ecc71;
+        font-weight: 700;
+      }
+
+      .badge-enhanced {
+        border-radius: 25px;
+        padding: 8px 16px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        margin: 2px;
+        display: inline-block;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      .badge-enhanced:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .badge-newspaper {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+      }
+      .badge-broken {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+      }
+      .badge-garbage {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+      }
+      .badge-glass {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+      }
+      .badge-metal {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+      }
+      .badge-coconut {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+      }
+      .badge-food {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        color: white;
+      }
+
+      .week-range {
+        background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+        color: white;
+        border-radius: 20px;
+        padding: 8px 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .legend {
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        margin-top: 20px;
+      }
+
+      .legend-title {
+        color: #2ecc71;
+        font-weight: 600;
+        margin-bottom: 15px;
+      }
+
+      .form-text-enhanced {
+        color: #2ecc71;
+        font-weight: 500;
+        font-size: 0.85rem;
+        margin-top: 5px;
+      }
+
+      .auto-type-display {
+        background: linear-gradient(
+          135deg,
+          rgba(46, 204, 113, 0.1) 0%,
+          rgba(33, 150, 243, 0.1) 100%
+        );
+        border: 2px solid #2ecc71;
+        color: #2196f3;
+        font-weight: 600;
+      }
+
+      .floating-card {
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .success-animation {
+        animation: successPulse 0.6s ease-out;
+      }
+
+      @keyframes successPulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .card-enhanced {
+          padding: 25px;
+        }
+
+        .page-title h1 {
+          font-size: 2rem;
+        }
+
+        .btn-primary-enhanced,
+        .btn-secondary-enhanced {
+          padding: 12px 25px;
+          font-size: 1rem;
+        }
+      }
+
+      /* Custom SweetAlert2 styling */
+      .swal2-popup {
+        border-radius: 20px !important;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+      }
+
+      .swal2-title {
+        font-family: "Inter", sans-serif !important;
+        font-weight: 700 !important;
+        color: #2ecc71 !important;
+      }
+
+      .swal2-content {
+        color: #2196f3 !important;
+      }
+
+      .swal2-confirm {
+        background: linear-gradient(
+          135deg,
+          #2ecc71 0%,
+          #27ae60 100%
+        ) !important;
+        border-radius: 25px !important;
+        padding: 10px 30px !important;
+        font-weight: 600 !important;
+        color: white !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom px-4">
+      <a
+        class="navbar-brand d-flex align-items-center"
+        href="user_dashboard.html"
+      >
+        <i class="fas fa-leaf me-2"></i>
+        <span> Shanthi Waste Manager</span>
+      </a>
+      <div class="ms-auto">
+        <a class="btn btn-outline-light" href="user_dashboard.html">
+          <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container main-container">
+      <!-- Page Title -->
+      <div class="page-title">
+        <h1><i class="fas fa-calendar-plus me-3"></i>Schedule Pickup</h1>
+        <p>Arrange your waste collection with our smart scheduling system</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Pickup Form -->
+        <div class="col-lg-5">
+          <div class="card-enhanced floating-card">
+            <h3 class="card-title">
+              <i class="fas fa-truck me-3"></i>Schedule a Pickup
+            </h3>
+            <form id="pickupForm" class="row g-3">
+              <div class="col-12">
+                <div class="input-group">
+                  <i class="fas fa-map-marker-alt input-icon"></i>
+                  <label for="address" class="form-label">Pickup Address</label>
+                  <input
+                    id="address"
+                    class="form-control with-icon"
+                    placeholder="123, Main Street, Negombo"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="input-group">
+                  <i class="fas fa-calendar input-icon"></i>
+                  <label for="date" class="form-label">Pickup Date</label>
+                  <input
+                    id="date"
+                    type="date"
+                    class="form-control with-icon"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="input-group">
+                  <i class="fas fa-clock input-icon"></i>
+                  <label for="slot" class="form-label">Time Slot</label>
+                  <select id="slot" class="form-select with-icon" required>
+                    <option value="">Choose Time Slot…</option>
+                    <option>6:00 AM – 9:00 AM</option>
+                    <option>9:00 AM – 12:00 PM</option>
+                    <option>1:00 PM – 4:00 PM</option>
+                    <option>4:00 PM – 7:00 PM</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="input-group">
+                  <i class="fas fa-recycle input-icon"></i>
+                  <label class="form-label">Auto Waste Type</label>
+                  <input
+                    id="wasteType"
+                    class="form-control with-icon auto-type-display"
+                    readonly
+                  />
+                  <div class="form-text-enhanced">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Food Waste → Monday & Thursday only
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="input-group">
+                  <i class="fas fa-phone input-icon"></i>
+                  <label for="contact" class="form-label">Contact Number</label>
+                  <input
+                    id="contact"
+                    class="form-control with-icon"
+                    placeholder="+94 77 123 4567"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="col-12">
+                <div class="input-group">
+                  <i class="fas fa-sticky-note input-icon"></i>
+                  <label for="notes" class="form-label"
+                    >Special Notes (Optional)</label
+                  >
+                  <textarea
+                    id="notes"
+                    rows="3"
+                    class="form-control with-icon"
+                    placeholder="Landmark details, special handling instructions, gate access codes..."
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex gap-3 mt-4">
+                <button
+                  class="btn btn-primary-enhanced flex-fill"
+                  type="submit"
+                >
+                  <i class="fas fa-paper-plane me-2"></i>Submit Request
+                </button>
+                <button
+                  class="btn btn-secondary-enhanced flex-fill"
+                  type="reset"
+                >
+                  <i class="fas fa-eraser me-2"></i>Clear Form
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Weekly Schedule -->
+        <div class="col-lg-7">
+          <div class="card-enhanced">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <h4 class="card-title mb-0">
+                <i class="fas fa-calendar-week me-3"></i>Weekly Collection
+                Schedule
+              </h4>
+              <span id="weekRange" class="week-range ms-auto"></span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-enhanced align-middle">
+                <thead>
+                  <tr>
+                    <th style="width: 20%">
+                      <i class="fas fa-calendar-day me-2"></i>Day
+                    </th>
+                    <th style="width: 25%">
+                      <i class="fas fa-calendar me-2"></i>Date
+                    </th>
+                    <th><i class="fas fa-trash me-2"></i>Waste Types</th>
+                  </tr>
+                </thead>
+                <tbody id="weekBody"></tbody>
+              </table>
+            </div>
+
+            <div class="legend">
+              <div class="legend-title">
+                <i class="fas fa-info-circle me-2"></i>Waste Type Legend:
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="badge badge-enhanced badge-newspaper"
+                  >📰 Newspaper</span
+                >
+                <span class="badge badge-enhanced badge-broken"
+                  >🔧 Broken Items</span
+                >
+                <span class="badge badge-enhanced badge-garbage"
+                  >🗑 Any Garbage</span
+                >
+                <span class="badge badge-enhanced badge-glass">🍾 Glass</span>
+                <span class="badge badge-enhanced badge-metal">⚙ Metal</span>
+                <span class="badge badge-enhanced badge-coconut"
+                  >🥥 Coconut Husk</span
+                >
+                <span class="badge badge-enhanced badge-food"
+                  >🍽 Food Waste</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Enhanced Schedule mapping with emojis
+      const FIXED_SCHEDULE = {
+        "Saturday": ["Newspaper"],
+        "Sunday": ["Broken Items"],
+        "Monday": ["Any Garbage", "Food Waste"],
+        "Tuesday": ["Glass"],
+        "Wednesday": ["Metal"],
+        "Thursday": ["Coconut Husk", "Food Waste"],
+        "Friday": ["Broken Items"]
+      };
+
+      const TYPE_BADGE = {
+        "Newspaper": "badge-newspaper",
+        "Broken Items": "badge-broken",
+        "Any Garbage": "badge-garbage",
+        "Glass": "badge-glass",
+        "Metal": "badge-metal",
+        "Coconut Husk": "badge-coconut",
+        "Food Waste": "badge-food"
+      };
+
+      const TYPE_ICONS = {
+        "Newspaper": "📰",
+        "Broken Items": "🔧",
+        "Any Garbage": "🗑",
+        "Glass": "🍾",
+        "Metal": "⚙",
+        "Coconut Husk": "🥥",
+        "Food Waste": "🍽"
+      };
+
+      const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+      function startOfWeekSaturday(date){
+        const d = new Date(date);
+        const jsDay = d.getDay();
+        const back = (jsDay >= 6) ? (jsDay - 6) : (jsDay + 1);
+        d.setDate(d.getDate() - back);
+        return d;
+      }
+
+      function typeForDate(date){
+        const dayName = DAY_NAMES[date.getDay()];
+        return FIXED_SCHEDULE[dayName] || ["-"];
+      }
+
+      function fmtISO(d){ return d.toISOString().split("T")[0]; }
+      function fmtHuman(d){ return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"2-digit" }); }
+
+      function renderWeek(baseDate){
+        const sat = startOfWeekSaturday(baseDate);
+        const tbody = document.getElementById("weekBody");
+        tbody.innerHTML = "";
+        const fri = new Date(sat); fri.setDate(fri.getDate() + 6);
+        document.getElementById("weekRange").innerHTML = ${fmtHuman(sat)} → ${fmtHuman(fri)};
+
+        for(let i=0;i<7;i++){
+          const d = new Date(sat); d.setDate(d.getDate()+i);
+          const wastes = typeForDate(d);
+          const wasteBadges = wastes.map(w=><span class="badge badge-enhanced ${TYPE_BADGE[w]||'badge-secondary'}">${TYPE_ICONS[w]||''} ${w}</span>).join(" ");
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${DAY_NAMES[d.getDay()]}</strong></td>
+            <td>${fmtHuman(d)}</td>
+            <td>${wasteBadges}</td>
+          `;
+          tbody.appendChild(tr);
+
+          // Add animation delay for each row
+          tr.style.animation = fadeInUp 0.6s ease-out ${i * 0.1}s both;
+        }
+      }
+
+      function updateAutoType(){
+        const inEl = document.getElementById("date");
+        const outEl = document.getElementById("wasteType");
+        const picked = inEl.value ? new Date(inEl.value+"T00:00:00") : new Date();
+        const types = typeForDate(picked);
+        outEl.value = types.join(", ");
+
+        // Add success animation
+        outEl.classList.add('success-animation');
+        setTimeout(() => outEl.classList.remove('success-animation'), 600);
+
+        renderWeek(picked);
+      }
+
+      // Initialize everything
+      (function init(){
+        const dateEl = document.getElementById("date");
+        const today = new Date();
+
+        // Set minimum date to today
+        dateEl.value = fmtISO(today);
+        dateEl.min = fmtISO(today);
+
+        updateAutoType();
+        dateEl.addEventListener("change", updateAutoType);
+
+        // Enhanced form submission
+        document.getElementById("pickupForm").addEventListener("submit", function(e){
+          e.preventDefault();
+
+          const payload = {
+            address: document.getElementById("address").value.trim(),
+            date: document.getElementById("date").value,
+            timeSlot: document.getElementById("slot").value,
+            wasteType: document.getElementById("wasteType").value,
+            contact: document.getElementById("contact").value.trim(),
+            notes: document.getElementById("notes").value.trim()
+          };
+
+          // Validation
+          if (!payload.address || !payload.date || !payload.timeSlot || !payload.contact) {
+            Swal.fire({
+              title: "Missing Information!",
+              text: "Please fill in all required fields.",
+              icon: "warning",
+              confirmButtonColor: "#2ecc71"
+            });
+            return;
+          }
+
+          // Phone validation for Sri Lankan format
+          const phoneRegex = /^(\+94|0)[0-9]{9}$/;
+          if (!phoneRegex.test(payload.contact.replace(/\s/g, ''))) {
+            Swal.fire({
+              title: "Invalid Phone Number!",
+              text: "Please enter a valid Sri Lankan phone number.",
+              icon: "error",
+              confirmButtonColor: "#2ecc71"
+            });
+            return;
+          }
+
+          // Success message with enhanced styling
+          Swal.fire({
+            title: "🎉 Pickup Scheduled Successfully!",
+            html: `
+              <div style="text-align: left; background: #f8f9fa; padding: 20px; border-radius: 12px; margin: 15px 0;">
+                <p style="margin: 8px 0; color: #2196F3;"><strong style="color: #2ecc71;">📍 Address:</strong> ${payload.address}</p>
+                <p style="margin: 8px 0; color: #2196F3;"><strong style="color: #2ecc71;">📅 Date:</strong> ${payload.date}</p>
+                <p style="margin: 8px 0; color: #2196F3;"><strong style="color: #2ecc71;">⏰ Time:</strong> ${payload.timeSlot}</p>
+                <p style="margin: 8px 0; color: #2196F3;"><strong style="color: #2ecc71;">♻ Waste Type:</strong> ${payload.wasteType}</p>
+                <p style="margin: 8px 0; color: #2196F3;"><strong style="color: #2ecc71;">📱 Contact:</strong> ${payload.contact}</p>
+                ${payload.notes ? <p style="margin: 8px 0; color: #2196F3;"><strong style="color: #2ecc71;">📝 Notes:</strong> ${payload.notes}</p> : ''}
+              </div>
+              <p style="color: #2ecc71; font-weight: 600;">You'll receive a confirmation SMS shortly!</p>
+            `,
+            icon: "success",
+            confirmButtonText: "Perfect! 👍",
+            confirmButtonColor: "#2ecc71",
+            width: 600
+          });
+
+          // Reset form with animation
+          e.target.reset();
+          dateEl.value = fmtISO(new Date());
+          updateAutoType();
+
+          // Add success animation to form
+          this.classList.add('success-animation');
+          setTimeout(() => this.classList.remove('success-animation'), 600);
+        });
+
+        // Enhanced reset button
+        document.querySelector('button[type="reset"]').addEventListener('click', function() {
+          setTimeout(() => {
+            dateEl.value = fmtISO(new Date());
+            updateAutoType();
+          }, 100);
+        });
+
+      })();
+
+      // Add CSS animations
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `;
+      document.head.appendChild(style);
+
+      // Add ripple effect to buttons
+      document.querySelectorAll('.btn-primary-enhanced, .btn-secondary-enhanced').forEach(button => {
+        button.addEventListener('click', function(e) {
+          let ripple = document.createElement('span');
+          let rect = this.getBoundingClientRect();
+          let size = Math.max(rect.width, rect.height);
+          let x = e.clientX - rect.left - size / 2;
+          let y = e.clientY - rect.top - size / 2;
+
+          ripple.style.cssText = `
+            position: absolute;
+            width: ${size}px;
+            height: ${size}px;
+            left: ${x}px;
+            top: ${y}px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s ease-out;
+            pointer-events: none;
+          `;
+
+          this.style.position = 'relative';
+          this.style.overflow = 'hidden';
+          this.appendChild(ripple);
+
+          setTimeout(() => ripple.remove(), 600);
+        });
+      });
+    </script>
+  </body>
+</html>
